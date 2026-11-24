@@ -4,86 +4,353 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OXYS FRAGRANCES</title>
+<title>OXYS FRAGRANCES | Luxury Perfumes</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--gold:#d6b36a;--black:#090909;--panel:#151515;--muted:#aaa}
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292929}
-.logo{font-family:Georgia,serif;font-size:25px;color:#d9b56d;letter-spacing:3px}
-nav a{color:#ddd;text-decoration:none;margin-left:22px;font-size:14px}
-.hero{text-align:center;padding:90px 20px 75px;background:radial-gradient(ellipse,#292015,#080808 70%)}
-.hero p{color:#d9b56d;letter-spacing:5px;font-size:12px}
-h1{font-family:Georgia,serif;font-size:48px;font-weight:normal;margin:15px 0}
-.hero .sub{color:#bbb;letter-spacing:1px}
-.btn{display:inline-block;background:#d9b56d;color:#080808;padding:14px 28px;text-decoration:none;margin-top:22px;font-weight:bold;border:0;cursor:pointer}
-section{padding:55px 7%}
-.heading{text-align:center;color:#d9b56d;font-family:Georgia,serif;font-size:30px}
-.products{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:35px}
-.card{background:#151515;border:1px solid #30291e;text-align:center;padding:18px}
-.bottle{height:210px;background:linear-gradient(145deg,#29241b,#090909);display:flex;align-items:center;justify-content:center}
-.bottle span{width:75px;height:130px;border:2px solid #c8a45f;border-radius:12px 12px 20px 20px;display:flex;align-items:center;justify-content:center;color:#d9b56d;font-family:Georgia,serif;font-size:12px}
-.card h3{font-family:Georgia,serif;font-weight:normal}
-.price{color:#d9b56d}
-.card button{background:#d9b56d;border:0;padding:12px 20px;cursor:pointer}
-#cart{color:#d9b56d}
-footer{text-align:center;padding:30px;border-top:1px solid #292929;color:#aaa}
-@media(max-width:650px){.products{grid-template-columns:1fr 1fr}h1{font-size:34px}nav a{margin-left:8px;font-size:12px}}
-@media(max-width:400px){.products{grid-template-columns:1fr}}
+body{margin:0;background:var(--black);color:#f5f0e7;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #302719;flex-wrap:wrap;gap:15px}
+.logo{font-family:Georgia,serif;font-size:25px;letter-spacing:4px;color:var(--gold)}
+nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+button,.btn{background:var(--gold);color:#111;border:0;padding:12px 18px;cursor:pointer;font-weight:bold;border-radius:3px}
+button:hover,.btn:hover{opacity:.85}
+nav button{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.hero{text-align:center;padding:75px 15px 65px;background:linear-gradient(#000b,#000d),radial-gradient(ellipse at center,#49351c,#090909 70%)}
+.hero h1{font-family:Georgia,serif;font-size:clamp(34px,7vw,65px);letter-spacing:5px;color:var(--gold);margin:0 0 15px}
+.hero p{color:#ddd;letter-spacing:2px}
+section{padding:45px 6%}
+.section-title{text-align:center;color:var(--gold);font-family:Georgia,serif;font-size:30px;margin:0 0 25px}
+.filters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.filters button{background:#171717;color:var(--gold);border:1px solid #80683d}
+.filters button.selected{background:var(--gold);color:#111}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.card{background:var(--panel);border:1px solid #332b1d;padding:13px}
+.card img{width:100%;height:240px;object-fit:cover;background:#222}
+.card h3{color:var(--gold);margin:14px 0 7px}
+.card p{color:#bbb;line-height:1.5;font-size:14px}
+.price{font-size:18px;color:#f4dfad;font-weight:bold}
+.empty{text-align:center;color:#aaa;padding:35px}
+footer{text-align:center;padding:30px;color:#888;border-top:1px solid #302719}
+.hidden{display:none!important}
+.admin-wrap{max-width:850px;margin:35px auto;padding:25px;background:var(--panel);border:1px solid #493b25}
+.admin-wrap h2{color:var(--gold);font-family:Georgia,serif}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 15px;background:#090909;color:white;border:1px solid #665333;border-radius:3px}
+label{color:#ddd;font-size:14px}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap}
+.product-row{border-top:1px solid #443820;padding:15px 0;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.product-row button{padding:9px 12px}
+.status{color:var(--gold);font-size:14px;min-height:20px}
+@media(max-width:550px){header{justify-content:center}.hero{padding:55px 12px}.card img{height:220px}}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">OXYS</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#shop">Shop</a>
-<a href="#contact">Contact</a>
-<a href="#shop" id="cart">Bag (0)</a>
-</nav>
+  <div class="logo">OXYS FRAGRANCES</div>
+  <nav>
+    <a href="#collection" style="color:var(--gold);text-decoration:none">Collection</a>
+    <button id="adminNav">Admin Login</button>
+    <button id="logoutBtn" class="hidden">Logout</button>
+  </nav>
 </header>
 
-<div class="hero" id="home">
-<p>THE ART OF LUXURY</p>
-<h1>Discover Your Signature Scent</h1>
-<div class="sub">Luxury Fragrances for Men & Women</div>
-<a href="#shop" class="btn">EXPLORE COLLECTION</a>
+<div id="store">
+  <div class="hero">
+    <h1>SCENT OF LUXURY</h1>
+    <p>DISCOVER YOUR SIGNATURE FRAGRANCE</p>
+  </div>
+
+  <section id="collection">
+    <h2 class="section-title">OUR COLLECTION</h2>
+    <div class="filters">
+      <button class="selected" data-category="All">All</button>
+      <button data-category="Men">Men</button>
+      <button data-category="Women">Women</button>
+      <button data-category="Unisex">Unisex</button>
+    </div>
+    <div id="products" class="products">
+      <div class="empty">Loading collection...</div>
+    </div>
+  </section>
 </div>
 
-<section id="shop">
-<div class="heading">Our Fragrance Collection</div>
-<div class="products">
-<div class="card">
-<div class="bottle"><span>OXYS<br>FRAGRANCE</span></div>
-<h3>Men's Collection</h3>
-<p class="price">Price coming soon</p>
-<button onclick="addCart()">Add to Bag</button>
+<div id="loginPanel" class="admin-wrap hidden">
+  <h2>Admin Login</h2>
+  <p style="color:#aaa">Sign in to manage your fragrance collection.</p>
+  <label>Email Address</label>
+  <input id="loginEmail" type="email" placeholder="Your admin email">
+  <label>Password</label>
+  <input id="loginPassword" type="password" placeholder="Your password">
+  <button id="loginBtn">Login</button>
+  <p id="loginStatus" class="status"></p>
+  <button id="backBtn" style="background:#333;color:white">Back to Store</button>
 </div>
-<div class="card">
-<div class="bottle"><span>OXYS<br>FRAGRANCE</span></div>
-<h3>Women's Collection</h3>
-<p class="price">Price coming soon</p>
-<button onclick="addCart()">Add to Bag</button>
-</div>
-<div class="card">
-<div class="bottle"><span>OXYS<br>FRAGRANCE</span></div>
-<h3>Signature Collection</h3>
-<p class="price">Price coming soon</p>
-<button onclick="addCart()">Add to Bag</button>
-</div>
-</div>
-</section>
 
-<footer id="contact">
-OXYS FRAGRANCES<br><br>
-Luxury in Every Drop.
-</footer>
+<div id="dashboard" class="admin-wrap hidden">
+  <h2>OXYS Admin Dashboard</h2>
+  <p style="color:#aaa">Add and manage your perfume products here.</p>
+
+  <form id="productForm">
+    <input type="hidden" id="productId">
+
+    <label>Product Name</label>
+    <input id="productName" required placeholder="e.g. Royal Oud">
+
+    <label>Category</label>
+    <select id="productCategory" required>
+      <option value="Men">Men</option>
+      <option value="Women">Women</option>
+      <option value="Unisex">Unisex</option>
+    </select>
+
+    <label>Price</label>
+    <input id="productPrice" type="number" min="0" step="0.01" required placeholder="e.g. 2500">
+
+    <label>Description</label>
+    <textarea id="productDescription" rows="4" placeholder="Describe your fragrance"></textarea>
+
+    <label>Product Photo</label>
+    <input id="productImage" type="file" accept="image/*">
+    <p style="color:#999;font-size:12px">Choose a clear product photo. When editing, leave this empty to keep the existing photo.</p>
+
+    <div class="admin-actions">
+      <button id="saveBtn" type="submit">Save Product</button>
+      <button id="cancelEdit" type="button" style="background:#444;color:white" class="hidden">Cancel Edit</button>
+    </div>
+  </form>
+
+  <p id="adminStatus" class="status"></p>
+  <h2>Your Products</h2>
+  <div id="adminProducts"></div>
+</div>
+
+<footer>© 2026 OXYS FRAGRANCES. ALL RIGHTS RESERVED.</footer>
 
 <script>
-let count=0;
-function addCart(){
-count++;
-document.getElementById('cart').innerText='Bag ('+count+')';
+const SUPABASE_URL = "https://jfblgejzykvsaqrkzgjc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_FV-F8blxajm2oF8Orf-LgA_dhLlhSDU";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentCategory = "All";
+let currentUser = null;
+let currentImageUrl = "";
+
+const $ = id => document.getElementById(id);
+
+function showOnly(id){
+  ["store","loginPanel","dashboard"].forEach(x => $(x).classList.add("hidden"));
+  $(id).classList.remove("hidden");
 }
+
+function money(value){
+  return "Rs. " + Number(value).toLocaleString("en-PK");
+}
+
+async function loadProducts(){
+  const box = $("products");
+  box.innerHTML = '<div class="empty">Loading products...</div>';
+
+  let query = db.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
+  if(currentCategory !== "All") query = query.eq("category",currentCategory);
+
+  const {data,error} = await query;
+  if(error){
+    box.innerHTML = '<div class="empty">Could not load products. Please refresh the page.</div>';
+    return;
+  }
+
+  if(!data || !data.length){
+    box.innerHTML = '<div class="empty">No products available in this collection yet.</div>';
+    return;
+  }
+
+  box.innerHTML = data.map(p => `
+    <article class="card">
+      ${p.image_url ? `<img src="${escapeAttr(p.image_url)}" alt="${escapeAttr(p.name)}">` : '<div style="height:240px;display:grid;place-items:center;color:#888">OXYS FRAGRANCES</div>'}
+      <h3>${escapeHtml(p.name)}</h3>
+      <p>${escapeHtml(p.description || "")}</p>
+      <div class="price">${money(p.price)}</div>
+      <p>${escapeHtml(p.category)}</p>
+    </article>
+  `).join("");
+}
+
+function escapeHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function escapeAttr(value){return escapeHtml(value);}
+
+document.querySelectorAll(".filters button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("selected"));
+    btn.classList.add("selected");
+    currentCategory = btn.dataset.category;
+    loadProducts();
+  });
+});
+
+$("adminNav").addEventListener("click",async()=>{
+  showOnly("loginPanel");
+  $("loginStatus").textContent = "";
+  const {data} = await db.auth.getSession();
+  if(data.session) await checkAdmin(data.session.user);
+});
+
+$("backBtn").addEventListener("click",()=>showOnly("store"));
+
+async function checkAdmin(user){
+  const {data,error} = await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+  if(error || !data){
+    $("loginStatus").textContent = "This account is not registered as an admin.";
+    await db.auth.signOut();
+    currentUser = null;
+    return;
+  }
+  currentUser = user;
+  $("adminNav").classList.add("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  showOnly("dashboard");
+  resetForm();
+  loadAdminProducts();
+}
+
+$("loginBtn").addEventListener("click",async()=>{
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  $("loginStatus").textContent = "Signing in...";
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  if(error){
+    $("loginStatus").textContent = error.message;
+    return;
+  }
+  await checkAdmin(data.user);
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  currentUser = null;
+  $("logoutBtn").classList.add("hidden");
+  $("adminNav").classList.remove("hidden");
+  showOnly("store");
+});
+
+function resetForm(){
+  $("productForm").reset();
+  $("productId").value = "";
+  currentImageUrl = "";
+  $("saveBtn").textContent = "Save Product";
+  $("cancelEdit").classList.add("hidden");
+}
+
+$("cancelEdit").addEventListener("click",resetForm);
+
+async function loadAdminProducts(){
+  const box = $("adminProducts");
+  box.innerHTML = "Loading...";
+  const {data,error} = await db.from("products").select("*").order("created_at",{ascending:false});
+  if(error){
+    box.textContent = "Could not load products: " + error.message;
+    return;
+  }
+  if(!data || !data.length){
+    box.innerHTML = '<p style="color:#aaa">No products added yet.</p>';
+    return;
+  }
+  box.innerHTML = data.map(p=>`
+    <div class="product-row">
+      <div><strong>${escapeHtml(p.name)}</strong><br><small style="color:#aaa">${escapeHtml(p.category)} · ${money(p.price)} · ${p.active ? "Active" : "Inactive"}</small></div>
+      <div class="admin-actions">
+        <button onclick="editProduct('${p.id}')">Edit</button>
+        <button style="background:#873b32;color:white" onclick="deleteProduct('${p.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+window.editProduct = async id=>{
+  const {data,error} = await db.from("products").select("*").eq("id",id).single();
+  if(error){$("adminStatus").textContent=error.message;return;}
+  $("productId").value = data.id;
+  $("productName").value = data.name;
+  $("productCategory").value = data.category;
+  $("productPrice").value = data.price;
+  $("productDescription").value = data.description || "";
+  currentImageUrl = data.image_url || "";
+  $("saveBtn").textContent = "Update Product";
+  $("cancelEdit").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+
+window.deleteProduct = async id=>{
+  if(!confirm("Are you sure you want to delete this product?")) return;
+  const {error} = await db.from("products").delete().eq("id",id);
+  if(error){$("adminStatus").textContent=error.message;return;}
+  $("adminStatus").textContent="Product deleted.";
+  await loadAdminProducts();
+  await loadProducts();
+};
+
+$("productForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser){$("adminStatus").textContent="Please log in first.";return;}
+
+  $("saveBtn").disabled = true;
+  $("adminStatus").textContent = "Saving product...";
+
+  try{
+    let imageUrl = currentImageUrl;
+    const file = $("productImage").files[0];
+
+    if(file){
+      if(!file.type.startsWith("image/")) throw new Error("Please select an image file.");
+      if(file.size > 5*1024*1024) throw new Error("Image must be smaller than 5 MB.");
+
+      const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+      const path = currentUser.id + "/" + Date.now() + "." + ext;
+      const {error:uploadError} = await db.storage.from("product-images").upload(path,file,{upsert:false});
+      if(uploadError) throw uploadError;
+      const {data:urlData} = db.storage.from("product-images").getPublicUrl(path);
+      imageUrl = urlData.publicUrl;
+    }
+
+    const product = {
+      name:$("productName").value.trim(),
+      category:$("productCategory").value,
+      price:Number($("productPrice").value),
+      description:$("productDescription").value.trim(),
+      image_url:imageUrl,
+      active:true
+    };
+
+    const id = $("productId").value;
+    let result;
+    if(id){
+      result = await db.from("products").update(product).eq("id",id);
+    }else{
+      result = await db.from("products").insert(product);
+    }
+    if(result.error) throw result.error;
+
+    $("adminStatus").textContent = id ? "Product updated successfully!" : "Product added successfully!";
+    resetForm();
+    await loadAdminProducts();
+    await loadProducts();
+  }catch(err){
+    $("adminStatus").textContent = "Error: " + (err.message || "Something went wrong");
+  }finally{
+    $("saveBtn").disabled = false;
+  }
+});
+
+async function start(){
+  const {data} = await db.auth.getSession();
+  if(data.session) await checkAdmin(data.session.user);
+  else await loadProducts();
+}
+start();
 </script>
 </body>
 </html>
+
+
