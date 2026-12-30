@@ -375,14 +375,21 @@ function renderProducts(){
 async function loadProducts(){
   const box = $("products");
   if(!allProducts.length) box.innerHTML = '<div class="empty">Loading collection…</div>';
-  const {data,error} = await db.from("products").select("*")
-    .eq("active",true).order("created_at",{ascending:false});
-  if(error){
-    box.innerHTML = '<div class="empty">Could not load products. Please refresh the page.</div>';
-    return;
+  try{
+    const {data,error} = await db.from("products").select("*")
+      .eq("active",true).order("created_at",{ascending:false});
+    if(error) throw error;
+    allProducts = (data || []).map(enrich);
+    renderProducts();
+  }catch(error){
+    /* Backend unreachable (e.g. Supabase project paused / RLS): keep the
+       storefront clean for customers, keep the real error for the admin. */
+    console.error("OXYS: products load failed — check the Supabase project (paused?) and products table RLS anon-read policy.", error);
+    if(!allProducts.length){
+      box.innerHTML = '<div class="empty"><span class="serif">COMING SOON</span>' +
+        "No perfumes in this collection yet. New fragrances are on the way.</div>";
+    }
   }
-  allProducts = (data || []).map(enrich);
-  renderProducts();
 }
 
 document.querySelectorAll(".filters button").forEach(btn=>{
