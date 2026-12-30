@@ -64,7 +64,7 @@ main.shop h2{text-align:center;font-size:30px;letter-spacing:.08em;text-transfor
 @media(min-width:640px){.controls{flex-direction:row;align-items:center}}
 .search-wrap{flex:1;position:relative}
 .search-wrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim)}
-.search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--cream);padding:12px 12px 12px 40px;font-size:15px}
+.search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--cream);padding:12px 12px 12px 40px;font-size:16px}
 .sort-wrap{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px}
 .sort-wrap select{background:var(--surface);border:1px solid var(--border);color:var(--cream);padding:12px;font-size:14px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
@@ -160,6 +160,7 @@ main.shop h2{text-shadow:0 0 26px rgba(214,179,106,.35)}
 footer{background:radial-gradient(ellipse 60% 90% at 50% 0%,rgba(16,185,129,.14),transparent 65%)}
 .modal,.drawer{box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 44px rgba(16,185,129,.16)}
 .btn-wa{box-shadow:0 10px 30px rgba(18,140,74,.35)}
+@media(max-width:400px){.hdr-in{padding:12px 10px;gap:6px}.logo{gap:7px}.wordmark{font-size:12px;letter-spacing:.02em}#logoHeader .logo-img{width:34px;height:34px}nav.main{gap:2px}.icon-btn{width:34px;height:34px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -298,6 +299,7 @@ footer{background:radial-gradient(ellipse 60% 90% at 50% 0%,rgba(16,185,129,.14)
 .save-btn:disabled{opacity:.55}
 .cancel-btn{width:100%;background:transparent;color:var(--cream);border:1px solid var(--border);padding:13px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-top:10px}
 .helper{color:var(--dim);font-size:13px;font-weight:300;line-height:1.6;margin:-8px 0 16px}
+@media(max-width:640px){.admin-bar .sub{display:none}.admin-bar{gap:10px}.admin-bar h2{font-size:15px}.logout-btn{padding:8px 10px}}
 </style>
 
 <div id="adminView" class="admin-view hidden">
@@ -375,12 +377,13 @@ footer{background:radial-gradient(ellipse 60% 90% at 50% 0%,rgba(16,185,129,.14)
 <script>
 const SUPABASE_URL = "https://jfblgejzykvsaqrkzgjc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FV-F8blxajm2oF8Orf-LgA_dhLlhSDU";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 let currentCategory="All", searchText="", sortBy="featured";
-let allProducts=[], adminProducts=[], currentUser=null, editingId=null, currentImageUrl="", selectedPhotoFile=null;
-let settings={announce:"",hero:"Scent of Luxury",whatsapp:"",whatsapp1:"",whatsapp2:""};
+let allProducts=[], adminProducts=[], currentUser=null, editingId=null, editingActive=true, currentImageUrl="", selectedPhotoFile=null;
+let settings={announce:"",hero:"Scent of Luxury",whatsapp:null,whatsapp1:null,whatsapp2:null};
+let settingsLoaded=false;
 try{const s=JSON.parse(localStorage.getItem("oxys-settings")||"null");if(s)settings={...settings,...s};}catch(e){}
-let bag=[];try{bag=JSON.parse(localStorage.getItem("oxys-bag")||"[]");}catch(e){bag=[];}
+let bag=[];try{const parsedBag=JSON.parse(localStorage.getItem("oxys-bag")||"[]");bag=Array.isArray(parsedBag)?parsedBag.filter(i=>i&&i.id!=null&&Number(i.qty)>0).map(i=>({id:i.id,qty:Math.min(99,Math.floor(Number(i.qty)))})):[];}catch(e){bag=[];}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>"Rs "+Number(v||0).toLocaleString("en-PK",{maximumFractionDigits:0});
@@ -413,9 +416,9 @@ function parseMeta(description){
  if(!m)return meta;
  meta.description=text.replace(META_RE,"").trim();
  for(const pair of m[1].split("&")){const i=pair.indexOf("=");if(i<0)continue;
-  const k=pair.slice(0,i),v=decodeURIComponent(pair.slice(i+1)||"");
+  const k=pair.slice(0,i);let v=pair.slice(i+1)||"";try{v=decodeURIComponent(v);}catch(e){}
   if(k==="brand")meta.brand=v;if(k==="size")meta.size=v;
-  if(k==="discount")meta.discount=Math.min(90,Math.max(0,Number(v)||0));
+  if(k==="discount")meta.discount=Math.min(90,Math.max(0,Math.round(Number(v)||0)));
   if(k==="signature")meta.signature=v==="1";
   if(k==="stock")meta.inStock=v!=="0";}
  return meta;
@@ -431,8 +434,8 @@ function buildDescription(description,brand,size,discount,signature,inStock){
  return (clean?clean+"\n\n":"")+"[OXYS_META:"+parts.join("&")+"]";
 }
 function enrich(p){
- const meta=parseMeta(p.description);const price=Number(p.price||0);
- const finalPrice=meta.discount>0?Math.round(price*(100-meta.discount))/100:price;
+ const meta=parseMeta(p.description);const price=Math.round(Number(p.price||0));
+ const finalPrice=meta.discount>0?Math.round(price*(100-meta.discount)/100):price;
  return {...p,...meta,price,finalPrice,active:p.active!==false};
 }
 function metaLine(p){
@@ -445,11 +448,10 @@ function priceHTML(p,big){
   (p.discount>0?`<span class="old">${money(p.price)}</span><span class="save">Save ${money(save)}</span>`:"");
 }
 
-/* ===== SHOP WHATSAPP NUMBER (default) =====
-   Saif ka asal shop number milte hi yahan likh dein.
-   Admin Dashboard > Shop Settings se bhi badla ja sakta hai. */
-const SHOP_WHATSAPP_NUMBER_1 = "03217760704";
-const SHOP_WHATSAPP_NUMBER_2 = "";
+/* ===== SHOP WHATSAPP NUMBERS =====
+   Numbers sirf Admin Dashboard > Shop Settings (database settings) se aate hain.
+   Koi hardcoded fallback nahi hai: number remove karne par woh wapas nahi aayega.
+   null = abhi set/load nahi hua, "" = admin ne jaan boojh kar khali chhora hai. */
 /* Pakistani number ko wa.me wale international format mein badlo:
    0300-1234567 -> 923001234567 */
 function normalizePkNumber(raw){
@@ -461,8 +463,9 @@ function normalizePkNumber(raw){
 }
 function shopWhatsApps(){
  const list=[];
- const n1=normalizePkNumber(settings.whatsapp1||settings.whatsapp||SHOP_WHATSAPP_NUMBER_1);
- const n2=normalizePkNumber(settings.whatsapp2||SHOP_WHATSAPP_NUMBER_2);
+ const raw1=settings.whatsapp1!==null&&settings.whatsapp1!==undefined?settings.whatsapp1:(settings.whatsapp||"");
+ const n1=normalizePkNumber(raw1);
+ const n2=normalizePkNumber(settings.whatsapp2||"");
  if(n1)list.push({label:"WhatsApp 1",number:n1});
  if(n2&&n2!==n1)list.push({label:"WhatsApp 2",number:n2});
  return list;
@@ -498,6 +501,15 @@ function renderProducts(){
  else if(sortBy==="discount")list=[...list].sort((a,b)=>b.discount-a.discount);
  else list=[...list].sort((a,b)=>(b.signature-a.signature));
  $("offersBtn").classList.toggle("hidden",!allProducts.some(p=>p.discount>0&&p.active));
+ if(!allProducts.length&&loadFailed){
+  box.innerHTML=`<div class="empty-card">${logoSVG(80)}<h3>Collection Load Nahi Ho Saki</h3>
+   <p>Internet ya system se connection nahi ho saka. Meharbani karke dobara try karen.</p>
+   <button class="btn-gold" id="retryLoad">Dobara Try Karen</button></div>`;
+  $("retryLoad").onclick=loadProducts;return;
+ }
+ if(!allProducts.length&&!productsLoaded){
+  box.innerHTML='<div class="state">Collection load ho rahi hai…</div>';return;
+ }
  if(!allProducts.length){
   box.innerHTML=`<div class="empty-card">${logoSVG(80)}<h3>Collection Jald Aa Rahi Hai</h3>
    <p>Hamari nayi luxury collection tayyar ho rahi hai. Jald hi yahan behtareen perfumes nazar aayenge.</p>
@@ -517,16 +529,17 @@ function renderProducts(){
  box.querySelectorAll("[data-bag]").forEach(b=>b.onclick=()=>addToBag(b.dataset.bag,1));
  box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>openCheckout(b.dataset.buy,1));
 }
-let loadFailed=false;
+let loadFailed=false, productsLoaded=false;
 async function loadProducts(){
  const box=$("products");
  if(!allProducts.length&&!loadFailed)box.innerHTML='<div class="state">Collection load ho rahi hai…</div>';
  try{
+  if(!db)throw new Error("connection unavailable");
   const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
   if(error)throw error;
-  allProducts=(data||[]).map(enrich);loadFailed=false;renderProducts();
+  allProducts=(data||[]).map(enrich);loadFailed=false;productsLoaded=true;renderProducts();
  }catch(error){
-  console.error("OXYS: products load failed — Supabase project paused ya RLS check karen.",error);
+  console.error("OXYS: products load failed.",error);
   loadFailed=true;
   if(!allProducts.length)renderProducts();
  }
@@ -582,7 +595,8 @@ function openProduct(id){
 function closeModal(){$("modalWrap").innerHTML="";}
 
 /* ---------- Buy Now checkout ---------- */
-function openCheckout(id,qty){
+async function openCheckout(id,qty){
+ if(!settingsLoaded)await loadRemoteSettings();
  const p=allProducts.find(x=>String(x.id)===String(id))||adminProducts.find(x=>String(x.id)===String(id));
  if(!p)return;
  let q=Math.max(1,Number(qty)||1);
@@ -603,7 +617,7 @@ function openCheckout(id,qty){
     </div>
    </div>
    <div id="coError" class="err-box hidden"></div>
-   ${wa?"":`<div class="err-box">Shop ka WhatsApp number abhi set nahi hai, is liye order abhi nahi bheja ja sakta. Admin Dashboard &gt; Shop Settings mein number laga den.</div>`}
+   ${wa?"":`<div class="err-box">Maazrat, abhi WhatsApp par order bhejna available nahi hai. Thodi dair baad dobara try karen.</div>`}
    <form id="checkoutForm" novalidate>
     <div class="field"><label>Apna Naam *</label><input id="coName" placeholder="Maslan: Muhammad Saif" autocomplete="name"></div>
     <div class="field"><label>Mobile Number *</label><input id="coMobile" type="tel" placeholder="Maslan: 0300 1234567" autocomplete="tel"></div>
@@ -639,15 +653,15 @@ function openCheckout(id,qty){
   const name=$("coName").value.trim(),mobile=$("coMobile").value.trim(),
         address=$("coAddress").value.trim(),city=$("coCity").value.trim(),note=$("coNote").value.trim();
   const err=$("coError");const missing=[];
-  if(!name)missing.push("naam");
-  if(!mobile||mobile.replace(/\D/g,"").length<10)missing.push("sahi mobile number");
-  if(!address)missing.push("poora address");
-  if(!city)missing.push("city");
+  if(name.length<3)missing.push("poora naam");
+  if(!normalizePkNumber(mobile))missing.push("sahi Pakistani mobile number (maslan 0300 1234567)");
+  if(address.length<10)missing.push("poora address");
+  if(city.length<2)missing.push("city");
   if(missing.length){
    err.textContent="Meharbani karke ye likh den: "+missing.join(", ")+".";
    err.classList.remove("hidden");err.scrollIntoView({behavior:"smooth",block:"center"});return;
   }
-  if(!wa){err.textContent="Shop ka WhatsApp number abhi set nahi hai.";err.classList.remove("hidden");return;}
+  if(!wa){err.textContent="Maazrat, abhi WhatsApp par order bhejna available nahi hai. Thodi dair baad dobara try karen.";err.classList.remove("hidden");return;}
   const total=p.finalPrice*q;
   const lines=[
    "Assalam-o-Alaikum! Mujhe OXYS FRAGRANCES se order karna hai.",
@@ -667,7 +681,7 @@ function openCheckout(id,qty){
   ].filter(Boolean).join("\n");
   const chosen=waList[Number(e.submitter&&e.submitter.dataset.waIndex||0)]||waList[0];
   window.open("https://wa.me/"+chosen.number+"?text="+encodeURIComponent(lines),"_blank");
-  closeModal();toast("Order WhatsApp par bhej diya gaya.");
+  closeModal();toast("WhatsApp khul gaya hai — wahan Send dabaa den.");
  };
 }
 
@@ -685,7 +699,8 @@ function addToBag(id,qty){
  const p=allProducts.find(x=>String(x.id)===String(id));
  toast((p?p.name:"Perfume")+" bag mein add ho gaya.");
 }
-function openBag(){
+async function openBag(){
+ if(!settingsLoaded)await loadRemoteSettings();
  const items=bag.map(i=>({...i,p:allProducts.find(x=>String(x.id)===String(i.id))})).filter(i=>i.p);
  const total=items.reduce((s,i)=>s+i.p.finalPrice*i.qty,0);
  const saving=items.reduce((s,i)=>s+(i.p.price-i.p.finalPrice)*i.qty,0);
@@ -712,7 +727,8 @@ function openBag(){
    <div style="font-size:18px;margin-bottom:14px">Total <b style="color:var(--pale)">${money(total)}</b></div>
    ${shopWhatsApps().length
      ?shopWhatsApps().map((w,i)=>`<button class="btn-wa" data-bag-wa="${w.number}" style="${i?"margin-top:10px":""}">💬 ${shopWhatsApps().length>1?w.label+" Par Order Bhejein":"WhatsApp Par Order Bhejen"}</button>`).join("")
-     :`<button class="submit-gold" id="bagCopy">Order Summary Copy Karen</button>`}
+     :`<div class="err-box">Maazrat, abhi WhatsApp par order bhejna available nahi hai. Thodi dair baad dobara try karen, ya order summary copy kar len.</div>
+       <button class="submit-gold" id="bagCopy">Order Summary Copy Karen</button>`}
    <p class="helper" style="margin-top:12px;text-align:center">Delivery charges order confirm karte waqt bataye jayenge.</p>
   </div>`:""}
  </div>`;
@@ -726,7 +742,8 @@ function openBag(){
   items.map(i=>`• ${i.p.name}${i.p.size?" ("+i.p.size+")":""} × ${i.qty} = ${money(i.p.finalPrice*i.qty)}`).join("\n")+
   `\n\nTotal: ${money(total)}`;
  document.querySelectorAll("[data-bag-wa]").forEach(b=>b.onclick=()=>{
-  window.open("https://wa.me/"+b.dataset.bagWa+"?text="+encodeURIComponent(summaryText()),"_blank");});
+  window.open("https://wa.me/"+b.dataset.bagWa+"?text="+encodeURIComponent(summaryText()),"_blank");
+  toast("WhatsApp khul gaya hai — wahan Send dabaa den.");});
  const copyBtn=$("bagCopy");if(copyBtn)copyBtn.onclick=async()=>{
   try{await navigator.clipboard.writeText(summaryText());toast("Order summary copy ho gayi.");}
   catch(e){toast("Copy nahi ho saka.");}};
@@ -748,6 +765,7 @@ $("adminBack").onclick=()=>{showStore();loadProducts();};
 
 async function openAdmin(){
  showAdmin();
+ if(!db){showLogin();const e=$("loginError");e.textContent=backendDownMsg();e.classList.remove("hidden");return;}
  try{
   const {data}=await db.auth.getSession();
   if(data.session&&await checkAdmin(data.session.user))return;
@@ -760,7 +778,7 @@ function showLogin(){
  $("adminSub").textContent="Perfume, price aur discount yahan se manage karen";
 }
 function backendDownMsg(){
- return "Admin system abhi band hai (backend paused lag raha hai). Thodi dair baad dobara try karen — agar phir bhi na chale to Supabase project Restore karna hoga.";
+ return "Internet ya system se connection nahi ho saka. Thodi dair baad dobara try karen.";
 }
 async function checkAdmin(user){
  try{
@@ -817,6 +835,7 @@ document.querySelectorAll("#adminTabs button").forEach(b=>b.onclick=()=>{
 
 async function loadAdminProducts(){
  const wrap=$("adminListWrap");
+ if(!db){wrap.innerHTML=`<div class="admin-empty">${logoSVG(64)}<h3>Connection Nahi Ho Saka</h3><p>${backendDownMsg()}</p></div>`;updateStats();return;}
  wrap.innerHTML='<div class="state">Perfumes load ho rahe hain…</div>';
  try{
   const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
@@ -824,7 +843,7 @@ async function loadAdminProducts(){
   adminProducts=(data||[]).map(enrich);
  }catch(err){
   console.error(err);
-  wrap.innerHTML=`<div class="admin-empty">${logoSVG(64)}<h3>System Band Hai</h3><p>${backendDownMsg()}</p></div>`;
+  wrap.innerHTML=`<div class="admin-empty">${logoSVG(64)}<h3>Connection Nahi Ho Saka</h3><p>${backendDownMsg()}</p></div>`;
   updateStats();return;
  }
  updateStats();renderAdminList();
@@ -862,16 +881,17 @@ function renderAdminList(){
 }
 async function deleteProduct(id){
  try{
-  const {error}=await db.from("products").delete().eq("id",id);
+  const {data,error}=await db.from("products").delete().eq("id",id).select("id");
   if(error)throw error;
+  if(!data||!data.length)throw new Error("delete not applied");
   toast("Perfume delete ho gaya.");
   await loadAdminProducts();await loadProducts();
- }catch(err){console.error(err);toast("Delete nahi ho saka. Backend check karen.");renderAdminList();}
+ }catch(err){console.error(err);toast("Delete nahi ho saka. Internet check karke dobara try karen.");renderAdminList();}
 }
 
 $("addBtn").onclick=()=>openProductForm(null);
 function openProductForm(p){
- editingId=p?p.id:null;currentImageUrl=p?(p.image_url||""):"";selectedPhotoFile=null;
+ editingId=p?p.id:null;editingActive=p?p.active!==false:true;currentImageUrl=p?(p.image_url||""):"";selectedPhotoFile=null;
  $("productFormWrap").innerHTML=`
  <form class="panel-card" id="productForm">
   <h3>${p?"Perfume Edit Karen":"Naya Perfume Add Karen"}</h3>
@@ -881,7 +901,7 @@ function openProductForm(p){
     <div class="photo-picker" id="photoPicker">
      ${currentImageUrl?`<img src="${esc(currentImageUrl)}" alt="">`:`<span class="cam">🖼</span><span>Photo lagane ke liye tap karen</span>`}
     </div>
-    <input type="file" id="photoInput" accept="image/*" class="hidden">
+    <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden">
     <div style="display:flex;gap:8px;margin-top:10px">
      <button type="button" class="icon-square" id="photoChange" style="flex:1;width:auto;font-size:11px;letter-spacing:.1em">PHOTO BADLEN</button>
      <button type="button" class="icon-square" id="photoRemove" style="flex:1;width:auto;font-size:11px;letter-spacing:.1em">PHOTO HATAYEN</button>
@@ -895,7 +915,7 @@ function openProductForm(p){
       <select id="fCategory">${["Men","Women","Unisex"].map(c=>`<option ${p&&p.category===c?"selected":""}>${c}</option>`).join("")}</select></div>
     </div>
     <div class="three-col" style="display:grid;gap:0 16px">
-     <div class="field"><label>Price (Rs) *</label><input id="fPrice" type="number" min="0" step="1" required placeholder="5000" value="${p?p.price:""}"></div>
+     <div class="field"><label>Price (Rs) *</label><input id="fPrice" type="number" min="1" step="1" required placeholder="5000" value="${p?p.price:""}"></div>
      <div class="field"><label>Discount %</label><input id="fDiscount" type="number" min="0" max="90" step="1" placeholder="20" value="${p&&p.discount?p.discount:""}"></div>
      <div class="field"><label>Size (ml)</label><input id="fSize" placeholder="100ml" value="${p?esc(p.size):""}"></div>
     </div>
@@ -911,9 +931,9 @@ function openProductForm(p){
   <button class="cancel-btn" type="button" id="formCancel">Cancel</button>
  </form>`;
  const preview=()=>{
-  const price=Number($("fPrice").value)||0;
-  const d=Math.min(90,Math.max(0,Number($("fDiscount").value)||0));
-  const fin=Math.round(price*(100-d))/100;
+  const price=Math.round(Number($("fPrice").value)||0);
+  const d=Math.min(90,Math.max(0,Math.round(Number($("fDiscount").value)||0)));
+  const fin=Math.round(price*(100-d)/100);
   $("pricePreview").innerHTML=price
    ?`Customer ko price nazar aayegi: <b>${money(fin)}</b>${d>0?` (pehle ${money(price)}, ${d}% off)`:""}`
    :"Price likhen, customer wali final price yahan nazar aayegi.";
@@ -927,8 +947,8 @@ function openProductForm(p){
   picker.innerHTML='<span class="cam">🖼</span><span>Photo lagane ke liye tap karen</span>';};
  input.onchange=()=>{
   const f=input.files[0];if(!f)return;
-  if(!f.type.startsWith("image/")){toast("Sirf photo wali file select karen.");return;}
-  if(f.size>5*1024*1024){toast("Photo 5 MB se chhoti honi chahiye.");return;}
+  if(!["image/jpeg","image/png","image/webp","image/gif"].includes(f.type)){toast("Sirf JPG, PNG, WebP ya GIF photo select karen.");input.value="";return;}
+  if(f.size>5*1024*1024){toast("Photo 5 MB se chhoti honi chahiye.");input.value="";return;}
   selectedPhotoFile=f;
   picker.innerHTML=`<img src="${URL.createObjectURL(f)}" alt="">`;
  };
@@ -940,30 +960,37 @@ async function saveProduct(e){
  e.preventDefault();
  if(!currentUser){toast("Pehle login karen.");return;}
  const btn=$("saveBtn"),err=$("formError");
+ const name=$("fName").value.trim();
+ const price=Math.round(Number($("fPrice").value)||0);
+ if(!name||!(price>0)){
+  err.textContent=!name?"Perfume ka naam likhna zaroori hai.":"Price 0 se zyada honi chahiye, maslan 5000.";
+  err.classList.remove("hidden");err.scrollIntoView({behavior:"smooth",block:"center"});return;
+ }
  err.classList.add("hidden");btn.disabled=true;btn.textContent="Save ho raha hai…";
  try{
   let imageUrl=currentImageUrl;
   if(selectedPhotoFile){
-   const ext=(selectedPhotoFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+   const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"}[selectedPhotoFile.type]||"jpg";
    const path=currentUser.id+"/"+Date.now()+"."+ext;
    const {error:upErr}=await db.storage.from("product-images").upload(path,selectedPhotoFile,{upsert:false});
    if(upErr)throw upErr;
    imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
   }
-  const discount=Math.min(90,Math.max(0,Number($("fDiscount").value)||0));
+  const discount=Math.min(90,Math.max(0,Math.round(Number($("fDiscount").value)||0)));
   const product={
-   name:$("fName").value.trim(),
+   name,
    category:$("fCategory").value,
-   price:Number($("fPrice").value),
+   price,
    description:buildDescription($("fDesc").value,$("fBrand").value.trim(),$("fSize").value.trim(),discount,$("fSignature").checked,$("fStock").checked),
-   image_url:imageUrl,active:true
+   image_url:imageUrl,active:editingId?editingActive:true
   };
   const res=editingId
-   ?await db.from("products").update(product).eq("id",editingId)
-   :await db.from("products").insert(product);
+   ?await db.from("products").update(product).eq("id",editingId).select("id")
+   :await db.from("products").insert(product).select("id");
   if(res.error)throw res.error;
+  if(!res.data||!res.data.length)throw new Error("save not applied");
   $("productFormWrap").innerHTML="";
-  toast(product.name+" save ho gaya aur website par live hai.");
+  toast(product.name+(product.active?" save ho gaya aur website par live hai.":" save ho gaya (abhi inactive hai, website par nazar nahi aayega)."));
   await loadAdminProducts();await loadProducts();
  }catch(ex){
   console.error(ex);
@@ -972,19 +999,20 @@ async function saveProduct(e){
  }finally{btn.disabled=false;btn.innerHTML="✓ Save Karen — Live Kar Den";}
 }
 
-/* Settings Supabase ki `settings` table (key/value) mein save hoti hain taake
-   har customer ko wohi numbers dikhen. Table na ho/backend band ho to
-   is device par localStorage mein save ho jati hain. */
+/* Settings database ki settings table (key/value) mein save hoti hain taake
+   har customer ko wohi numbers dikhen. Save sirf tab kamyab mana jata hai
+   jab database confirm kar de. */
 function fillSettings(){
  $("setAnnounce").value=settings.announce||"";
  $("setHero").value=settings.hero||"";
- $("setWhatsapp1").value=settings.whatsapp1||settings.whatsapp||SHOP_WHATSAPP_NUMBER_1||"";
- $("setWhatsapp2").value=settings.whatsapp2||SHOP_WHATSAPP_NUMBER_2||"";
+ $("setWhatsapp1").value=settings.whatsapp1!==null&&settings.whatsapp1!==undefined?settings.whatsapp1:(settings.whatsapp||"");
+ $("setWhatsapp2").value=settings.whatsapp2||"";
  if(currentUser)$("accEmail").value=currentUser.email||"";
 }
 $("removeWa1").onclick=()=>{$("setWhatsapp1").value="";toast("Number 1 hata diya — Save dabayen.");};
 $("removeWa2").onclick=()=>{$("setWhatsapp2").value="";toast("Number 2 hata diya — Save dabayen.");};
 async function loadRemoteSettings(){
+ if(!db){settingsLoaded=true;return;}
  try{
   const {data,error}=await db.from("settings").select("value").eq("key","shop_settings").maybeSingle();
   if(error)throw error;
@@ -993,8 +1021,10 @@ async function loadRemoteSettings(){
    settings={...settings,...v};
    localStorage.setItem("oxys-settings",JSON.stringify(settings));
    applySettings();renderProducts();
+   if(currentUser&&!$("panel").classList.contains("hidden"))fillSettings();
   }
- }catch(e){console.info("OXYS: remote settings nahi milin (table/backend), local settings use ho rahi hain.");}
+  settingsLoaded=true;
+ }catch(e){console.info("OXYS: remote settings load nahi ho sakin, maujooda settings use ho rahi hain.");settingsLoaded=false;}
 }
 $("settingsForm").onsubmit=async e=>{
  e.preventDefault();
@@ -1002,19 +1032,23 @@ $("settingsForm").onsubmit=async e=>{
  if((w1&&!normalizePkNumber(w1))||(w2&&!normalizePkNumber(w2))){
   $("settingsMsg").innerHTML='<div class="err-box">WhatsApp number sahi Pakistani format mein likhen, maslan 0300-1234567.</div>';return;
  }
- settings={announce:$("setAnnounce").value.trim(),
+ const newSettings={announce:$("setAnnounce").value.trim(),
            hero:$("setHero").value.trim()||"Scent of Luxury",
            whatsapp:"",whatsapp1:w1,whatsapp2:w2};
+ try{
+  if(!db)throw new Error("connection unavailable");
+  const {data,error}=await db.from("settings").upsert({key:"shop_settings",value:newSettings},{onConflict:"key"}).select("key");
+  if(error)throw error;
+  if(!data||!data.length)throw new Error("settings save not applied");
+ }catch(ex){
+  console.error("OXYS settings save failed:",ex);
+  $("settingsMsg").innerHTML='<div class="err-box">Settings save nahi ho sakin. Internet check karke dobara try karen.</div>';
+  return;
+ }
+ settings=newSettings;settingsLoaded=true;
  localStorage.setItem("oxys-settings",JSON.stringify(settings));
  applySettings();renderProducts();
- let remote=false;
- try{
-  const {error}=await db.from("settings").upsert({key:"shop_settings",value:settings},{onConflict:"key"});
-  if(error)throw error;remote=true;
- }catch(ex){console.error("OXYS settings save (remote) failed:",ex);}
- $("settingsMsg").innerHTML=remote
-  ?'<div class="ok-box">Settings save ho gayin — ab ye numbers sab customers ko dikhenge.</div>'
-  :'<div class="err-box">Settings is device par save ho gayin, lekin sab customers ke liye tabhi hongi jab Supabase mein settings table ban jayegi (backend abhi band/table nahi hai).</div>';
+ $("settingsMsg").innerHTML='<div class="ok-box">Settings save ho gayin — ab yehi settings sab customers ko dikhengi.</div>';
  toast("Settings save ho gayin.");
 };
 $("accountForm").onsubmit=async e=>{
@@ -1043,6 +1077,7 @@ $("accountForm").onsubmit=async e=>{
 async function start(){
  loadRemoteSettings();
  loadProducts();
+ if(!db)return;
  try{
   const {data}=await db.auth.getSession();
   if(data.session){
