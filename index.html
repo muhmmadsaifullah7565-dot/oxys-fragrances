@@ -4,610 +4,979 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OXYS FRAGRANCES | Luxury Perfumes</title>
-<meta name="description" content="OXYS FRAGRANCES — luxury perfumes for men and women. Discover your signature scent.">
+<meta name="description" content="OXYS FRAGRANCES — luxury perfumes for men and women. Discover your signature fragrance.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --gold:#c9a45c; --gold-light:#e8cf9a; --black:#0a0908; --ink:#141210;
-  --panel:#171410; --cream:#f3ead9; --cream-dim:#cfc3ab; --muted:#a89a80;
-  --line:#3a2f1e;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--black);color:var(--cream);font-family:"Segoe UI",Arial,sans-serif}
+:root{color-scheme:dark;--bg:#090909;--surface:#151515;--surface2:#1c1a16;--cream:#f5f0e7;--dim:#aaa;--border:#332b1d;--gold:#d6b36a;--pale:#f4dfad;--on-gold:#111;--hdr:#302719;--menu:#493b25;--orange:#9a3412;--orange-t:#f0a35e;--wa:#128c4a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:Arial,Helvetica,system-ui,sans-serif}
 h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400}
-a{color:var(--gold-light);text-decoration:none}
-button,.btn{background:var(--gold);color:#141005;border:0;padding:12px 20px;cursor:pointer;font-weight:700;border-radius:2px;letter-spacing:.06em;font-size:14px}
-button:hover,.btn:hover{background:var(--gold-light)}
-button:disabled{opacity:.55;cursor:wait}
+button{font-family:inherit;cursor:pointer}
 .hidden{display:none!important}
-
-/* Announcement + header */
-.announce{background:var(--gold);color:#141005;text-align:center;font-size:12px;letter-spacing:.22em;padding:8px 12px;font-weight:700}
-header{position:sticky;top:0;z-index:40;background:rgba(10,9,8,.94);backdrop-filter:blur(8px);
-  padding:16px 6%;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:12px}
-.logo-mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;
-  font-family:Georgia,serif;color:var(--gold);font-size:19px;letter-spacing:0}
-.logo-text{font-family:Georgia,serif;font-size:clamp(17px,3.4vw,24px);letter-spacing:.32em;color:var(--gold-light);white-space:nowrap}
-.logo-sub{font-size:9px;letter-spacing:.42em;color:var(--muted);margin-top:3px}
-nav.main{display:flex;gap:22px;align-items:center;font-size:13px;letter-spacing:.18em}
-nav.main a{color:var(--cream-dim)}
-nav.main a:hover{color:var(--gold-light)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.announce{background:#000;color:var(--gold);text-align:center;font-size:11px;letter-spacing:.28em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--hdr)}
+header{position:sticky;top:0;z-index:40;background:rgba(9,9,9,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--hdr)}
+.hdr-in{max-width:72rem;margin:0 auto;padding:16px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(min-width:640px){.hdr-in{padding:16px 6%}}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.logo-img{border-radius:50%;object-fit:cover;border:1px solid rgba(214,179,106,.6);flex:none;background:#000}
+.wordmark{font-family:Georgia,serif;color:var(--gold);font-size:15px;letter-spacing:.06em;white-space:nowrap}
+@media(min-width:640px){.wordmark{font-size:25px;letter-spacing:4px}}
+nav.main{display:flex;gap:6px;align-items:center}
+nav.main a{color:var(--gold);text-decoration:none;font-size:15px;margin-right:10px;display:none}
+@media(min-width:640px){nav.main a{display:block}}
+.icon-btn{width:40px;height:40px;border-radius:50%;background:transparent;border:0;color:var(--gold);display:grid;place-items:center;position:relative;font-size:19px}
+.icon-btn:hover{background:rgba(255,255,255,.1)}
+.bag-count{position:absolute;top:2px;right:0;background:var(--gold);color:#111;font-size:10px;font-weight:700;border-radius:999px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
 .menu-wrap{position:relative}
-.dots{background:transparent;color:var(--gold-light);border:1px solid var(--line);width:40px;height:40px;
-  border-radius:50%;font-size:20px;line-height:1;padding:0;display:grid;place-items:center}
-.dots:hover{background:#1d1811}
-.dropdown{position:absolute;right:0;top:48px;min-width:190px;background:var(--panel);border:1px solid var(--line);
-  box-shadow:0 18px 40px rgba(0,0,0,.55);padding:6px;z-index:50}
-.dropdown button{display:block;width:100%;text-align:left;background:transparent;color:var(--cream);
-  padding:11px 12px;font-weight:400;letter-spacing:.04em}
-.dropdown button:hover{background:#221c13;color:var(--gold-light)}
-
+.dropdown{position:absolute;right:0;top:48px;width:224px;background:var(--surface);border:1px solid var(--menu);padding:8px 0;box-shadow:0 24px 50px rgba(0,0,0,.65);z-index:50;animation:fade .18s ease}
+.dropdown button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;color:#ddd;padding:12px 16px;font-size:14px}
+.dropdown button:hover{background:rgba(255,255,255,.05)}
+.dropdown button.gold{color:var(--gold)}
 /* Hero */
-.hero{text-align:center;padding:96px 18px 84px;
-  background:
-    linear-gradient(rgba(10,9,8,.72),rgba(10,9,8,.88)),
-    radial-gradient(ellipse 70% 90% at 50% 0%,#5a421f 0%,#241a0d 48%,#0a0908 78%)}
-.hero .eyebrow{letter-spacing:.5em;font-size:11px;color:var(--gold);margin-bottom:20px}
-.hero h1{font-size:clamp(38px,8vw,76px);letter-spacing:.14em;color:var(--gold-light);margin:0 0 18px;line-height:1.08}
-.hero p{color:var(--cream-dim);letter-spacing:.28em;font-size:clamp(11px,2.4vw,14px);margin:0 0 34px}
-.hero .rule{width:72px;height:1px;background:var(--gold);margin:0 auto 34px}
-.hero a.btn{display:inline-block}
-
+.hero{position:relative;text-align:center;overflow:hidden;background:#090909}
+.hero-bg{position:absolute;inset:0;opacity:.5;background:
+ radial-gradient(ellipse 55% 70% at 22% 78%,rgba(214,140,40,.5),transparent 60%),
+ radial-gradient(ellipse 45% 65% at 78% 72%,rgba(190,110,25,.42),transparent 62%),
+ radial-gradient(ellipse 70% 55% at 50% 100%,rgba(120,78,28,.55),transparent 70%),
+ linear-gradient(180deg,#171006,#090909 78%)}
+.hero-bottles{position:absolute;inset:auto 0 0 0;height:62%;opacity:.85;pointer-events:none}
+.hero-shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(73,53,28,.55),rgba(9,9,9,.92) 72%)}
+.hero-in{position:relative;max-width:56rem;margin:0 auto;padding:64px 20px}
+@media(min-width:640px){.hero-in{padding:96px 20px}}
+.hero-in>*{animation:rise .7s ease both}
+.hero-in>*:nth-child(2){animation-delay:.08s}.hero-in>*:nth-child(3){animation-delay:.18s}.hero-in>*:nth-child(4){animation-delay:.3s}
+.hero h1{font-size:clamp(34px,7vw,65px);letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin:24px 0 0;line-height:1.15}
+.hero p{color:#ddd;font-size:14px;letter-spacing:2px;text-transform:uppercase;margin:16px 0 0}
+@media(min-width:640px){.hero p{font-size:16px}}
+.hero-btns{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn-gold{background:var(--gold);color:var(--on-gold);border:1px solid var(--gold);padding:12px 28px;font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.btn-gold:hover{opacity:.85}
+.btn-outline{background:transparent;color:var(--gold);border:1px solid var(--gold);padding:12px 28px;font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.btn-outline:hover{background:var(--gold);color:#111}
 /* Collection */
-section{padding:64px 6%}
-.section-head{text-align:center;margin-bottom:34px}
-.section-head .eyebrow{letter-spacing:.45em;font-size:11px;color:var(--gold)}
-.section-title{color:var(--gold-light);font-size:clamp(27px,5vw,38px);letter-spacing:.18em;margin:10px 0 0}
-.filters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:36px}
-.filters button{background:transparent;color:var(--gold-light);border:1px solid #6d5834;border-radius:999px;padding:10px 22px;font-weight:400}
-.filters button:hover{background:#1d1811}
-.filters button.selected{background:var(--gold);color:#141005;font-weight:700}
-.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px;max-width:1200px;margin:0 auto}
-.card{background:var(--panel);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
-.card:hover{transform:translateY(-4px);border-color:#6d5834}
-.card .img-wrap{position:relative;background:radial-gradient(ellipse at center,#2b2113,#141210 75%)}
-.card img{width:100%;height:260px;object-fit:cover;display:block}
-.card .no-img{height:260px;display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;letter-spacing:.3em;font-size:15px;text-align:center;padding:16px}
-.badge{position:absolute;top:12px;left:12px;background:var(--gold);color:#141005;font-size:12px;font-weight:800;padding:5px 10px;border-radius:2px;letter-spacing:.05em}
-.card-body{padding:18px;display:flex;flex-direction:column;gap:7px;flex:1}
-.card .brand{font-size:11px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
-.card h3{color:var(--cream);margin:0;font-size:21px;letter-spacing:.04em}
-.card .meta{color:var(--muted);font-size:13px;letter-spacing:.08em}
-.card .desc{color:var(--cream-dim);line-height:1.55;font-size:14px;margin:2px 0 6px;flex:1}
-.price-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.price{font-size:19px;color:var(--gold-light);font-weight:700}
-.old-price{color:var(--muted);text-decoration:line-through;font-size:15px}
-.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:56px 20px;border:1px dashed var(--line);letter-spacing:.06em;line-height:1.8}
-.empty .serif{color:var(--gold-light);font-size:22px;letter-spacing:.14em;display:block;margin-bottom:8px}
-
-/* Story strip */
-.story{background:var(--cream);color:#241c10;text-align:center;padding:70px 8%}
-.story .eyebrow{letter-spacing:.45em;font-size:11px;color:#8a6d34}
-.story h2{font-size:clamp(26px,5vw,40px);letter-spacing:.1em;margin:14px 0 16px;color:#1c150a}
-.story p{max-width:680px;margin:0 auto;line-height:1.9;color:#4d4130;font-size:16px}
-.features{display:flex;justify-content:center;gap:44px;flex-wrap:wrap;margin-top:44px}
-.feature{min-width:170px}
-.feature .serif{font-size:19px;letter-spacing:.12em;color:#1c150a;display:block;margin-bottom:8px}
-.feature span{color:#6b5b41;font-size:14px;line-height:1.6}
-
-footer{text-align:center;padding:44px 20px;color:var(--muted);border-top:1px solid var(--line);letter-spacing:.24em;font-size:12px;line-height:2}
-footer .serif{color:var(--gold-light);font-size:18px;letter-spacing:.32em}
-
-/* Admin */
-.admin-wrap{max-width:880px;margin:44px auto;padding:30px;background:var(--panel);border:1px solid var(--line)}
-.admin-wrap h2{color:var(--gold-light);letter-spacing:.12em;margin-top:0}
-.admin-wrap p.hint{color:var(--muted);line-height:1.6}
-input,textarea,select{width:100%;padding:13px;margin:7px 0 16px;background:#0d0b09;color:var(--cream);
-  border:1px solid #57462a;border-radius:2px;font-size:15px}
-input:focus,textarea:focus,select:focus{outline:1px solid var(--gold)}
-label{color:var(--cream-dim);font-size:13px;letter-spacing:.1em}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
-.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-.btn-ghost{background:#33291a;color:var(--cream)}
-.btn-danger{background:#7c352b;color:#fff}
-.product-row{border-top:1px solid var(--line);padding:16px 0;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-.product-row small{color:var(--muted)}
-.product-row button{padding:9px 14px}
-.status{color:var(--gold-light);font-size:14px;min-height:22px;line-height:1.5}
-.preview-img{max-width:160px;max-height:160px;border:1px solid var(--line);margin:4px 0 16px;display:block}
-
-@media(max-width:640px){
-  header{padding:13px 4%}
-  nav.main a{display:none}
-  .logo-sub{display:none}
-  section{padding:48px 5%}
-  .form-grid{grid-template-columns:1fr}
-  .card img,.card .no-img{height:230px}
-  .admin-wrap{margin:24px 14px;padding:22px}
-}
+main.shop{max-width:72rem;margin:0 auto;padding:44px 16px 64px;scroll-margin-top:96px}
+@media(min-width:640px){main.shop{padding:44px 6% 64px}}
+main.shop h2{text-align:center;font-size:30px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0}
+.controls{margin-top:36px;display:flex;flex-direction:column;gap:14px}
+@media(min-width:640px){.controls{flex-direction:row;align-items:center}}
+.search-wrap{flex:1;position:relative}
+.search-wrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim)}
+.search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--cream);padding:12px 12px 12px 40px;font-size:15px}
+.sort-wrap{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px}
+.sort-wrap select{background:var(--surface);border:1px solid var(--border);color:var(--cream);padding:12px;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.filters button{padding:8px 16px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;background:var(--surface);color:var(--cream);border:1px solid var(--border)}
+.filters button:hover{border-color:var(--gold)}
+.filters button.selected{background:var(--gold);border-color:var(--gold);color:#111;font-weight:700}
+.grid{margin-top:40px;display:grid;grid-template-columns:repeat(2,1fr);gap:40px 16px}
+@media(min-width:640px){.grid{gap:40px 24px}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{border:1px solid var(--border);background:var(--surface);padding:12px;display:flex;flex-direction:column}
+.card-img{position:relative;overflow:hidden;background:var(--surface2);border:0;padding:0;width:100%}
+.card-img img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;transition:transform .5s}
+.card:hover .card-img img{transform:scale(1.04)}
+.no-photo{aspect-ratio:4/5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--pale);font-family:Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+.badge-off{position:absolute;top:12px;left:12px;background:var(--orange);color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;padding:4px 10px;z-index:2}
+.badge-sig{position:absolute;top:12px;right:12px;background:var(--gold);color:#111;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;z-index:2}
+.oos-strip{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);color:var(--cream);font-size:11px;letter-spacing:.24em;text-transform:uppercase;text-align:center;padding:7px;z-index:2}
+.card-body{padding-top:14px;display:flex;flex-direction:column;flex:1}
+.meta{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim)}
+.card h3{color:var(--gold);font-size:18px;letter-spacing:.04em;text-transform:uppercase;margin:7px 0 0}
+.price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px}
+.price{font-size:18px;color:var(--pale);font-weight:500}
+.old{color:var(--dim);text-decoration:line-through;font-size:14px}
+.save{color:var(--orange-t);font-size:12px;font-weight:600;text-transform:uppercase}
+.add-bag{margin-top:14px;width:100%;background:var(--gold);color:#111;border:0;padding:10px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.add-bag:disabled{opacity:.4;cursor:not-allowed}
+.state{text-align:center;color:var(--dim);padding:80px 16px;font-weight:300;line-height:1.7}
+.empty-card{max-width:32rem;margin:0 auto;border:1px solid var(--border);background:var(--surface);padding:56px 24px;text-align:center}
+.empty-card h3{font-size:24px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);margin:20px 0 10px}
+.empty-card p{color:var(--dim);font-weight:300;line-height:1.7;margin:0 0 24px}
+footer{border-top:1px solid var(--hdr);text-align:center;padding:32px 20px}
+footer .copy{color:#888;font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin-top:16px}
+footer .admin-link{background:none;border:0;color:#777;font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-top:12px;padding:6px}
+footer .admin-link:hover{color:var(--gold)}
+/* Modal / drawer / toast */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;animation:fade .2s ease}
+.modal{position:fixed;inset:auto 0 0 0;z-index:61;background:var(--surface);max-height:92svh;overflow-y:auto;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+@media(min-width:640px){.modal{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(48rem,94vw)}}
+.modal-grid{display:grid}
+@media(min-width:640px){.modal-grid{grid-template-columns:1fr 1fr}}
+.modal-img{position:relative;background:var(--surface2)}
+.modal-img img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+@media(min-width:640px){.modal-img img{height:100%;min-height:480px;aspect-ratio:auto}}
+.modal-body{padding:28px 24px}
+.modal-body h3{font-size:30px;letter-spacing:.05em;text-transform:uppercase;margin:10px 0 0}
+.gold-rule{width:96px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px 0}
+.modal-body .desc{color:var(--dim);font-weight:300;line-height:1.8}
+.stock-in{color:#34d399}.stock-out{color:var(--orange-t)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--border)}
+.qty button{width:40px;height:40px;background:transparent;border:0;color:var(--cream);font-size:18px}
+.qty span{min-width:36px;text-align:center}
+.close-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);border:0;color:#fff;font-size:17px;z-index:3}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(28rem,94vw);background:var(--surface);z-index:61;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.6);animation:fade .2s ease}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding:16px 20px}
+.drawer-head h3{font-size:20px;letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--gold)}
+.drawer-items{flex:1;overflow-y:auto;padding:0 20px}
+.bag-row{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--border)}
+.bag-row img,.bag-thumb{width:64px;height:80px;object-fit:cover;background:#000;flex:none}
+.drawer-foot{border-top:1px solid var(--border);padding:18px 20px}
+.btn-wa{width:100%;background:var(--wa);color:#fff;border:0;padding:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;background:var(--surface);border:1px solid var(--menu);color:var(--cream);padding:12px 16px;font-size:14px;max-width:min(28rem,92vw);box-shadow:0 18px 40px rgba(0,0,0,.55);animation:fade .2s ease}
+.toast b{color:var(--gold);margin-right:8px}
 </style>
 </head>
 <body>
-
-<div class="announce">LUXURY FRAGRANCES &nbsp;·&nbsp; OXYS FRAGRANCES</div>
-
+<div id="announce" class="announce hidden"></div>
 <header>
-  <div class="logo">
-    <div class="logo-mark">O</div>
-    <div>
-      <div class="logo-text">OXYS</div>
-      <div class="logo-sub">FRAGRANCES</div>
-    </div>
-  </div>
+ <div class="hdr-in">
+  <div class="logo"><span id="logoHeader"></span><span class="wordmark">OXYS FRAGRANCES</span></div>
   <nav class="main">
-    <a href="#collection">COLLECTION</a>
-    <a href="#story">OUR STORY</a>
-    <div class="menu-wrap">
-      <button class="dots" id="dotsBtn" aria-label="Menu" aria-haspopup="true">⋮</button>
-      <div class="dropdown hidden" id="dotsMenu">
-        <button id="adminNav">Admin Login</button>
-        <button id="dashboardNav" class="hidden">Admin Dashboard</button>
-        <button id="logoutBtn" class="hidden">Logout</button>
-      </div>
+   <a href="#collection">Collection</a>
+   <button class="icon-btn" id="searchBtn" aria-label="Search">⌕</button>
+   <button class="icon-btn" id="bagBtn" aria-label="My Bag">👜<span id="bagCount" class="bag-count hidden">0</span></button>
+   <div class="menu-wrap">
+    <button class="icon-btn" id="dotsBtn" aria-label="Menu" style="width:36px;height:36px">⋮</button>
+    <div class="dropdown hidden" id="dotsMenu">
+     <button id="adminNav" class="gold">🔒 <span id="adminNavText">Admin Login</span></button>
+     <button id="bagNav">👜 <span id="bagNavText">My Bag</span></button>
+     <button id="collectionNav">✦ Collection</button>
     </div>
+   </div>
   </nav>
+ </div>
 </header>
 
 <div id="store">
-  <div class="hero">
-    <div class="eyebrow">OXYS FRAGRANCES</div>
-    <h1>SCENT OF<br>LUXURY</h1>
-    <div class="rule"></div>
-    <p>DISCOVER YOUR SIGNATURE FRAGRANCE</p>
-    <a class="btn" href="#collection">EXPLORE COLLECTION</a>
+ <section class="hero">
+  <div class="hero-bg"></div>
+  <svg class="hero-bottles" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <defs><linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a83e"/><stop offset=".55" stop-color="#9a5a12"/><stop offset="1" stop-color="#4a2a05"/></linearGradient>
+   <linearGradient id="goldg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dfad"/><stop offset="1" stop-color="#a97f1c"/></linearGradient></defs>
+   <g opacity=".9">
+    <rect x="150" y="150" width="130" height="270" fill="url(#amber)"/><rect x="185" y="105" width="60" height="48" fill="url(#goldg)"/><rect x="170" y="230" width="90" height="90" fill="#0d0a06" opacity=".75"/>
+    <rect x="360" y="95" width="170" height="325" fill="url(#amber)"/><rect x="405" y="40" width="80" height="58" fill="url(#goldg)"/><rect x="388" y="205" width="114" height="110" fill="#0d0a06" opacity=".75"/>
+    <rect x="650" y="125" width="150" height="295" fill="url(#amber)"/><rect x="692" y="72" width="66" height="56" fill="url(#goldg)"/><rect x="678" y="225" width="94" height="96" fill="#0d0a06" opacity=".75"/>
+    <rect x="885" y="170" width="120" height="250" fill="url(#amber)"/><rect x="918" y="128" width="54" height="45" fill="url(#goldg)"/><rect x="905" y="245" width="80" height="80" fill="#0d0a06" opacity=".75"/>
+   </g>
+  </svg>
+  <div class="hero-shade"></div>
+  <div class="hero-in">
+   <div id="logoHero"></div>
+   <h1 id="heroHeadline">Scent of Luxury</h1>
+   <p>Discover Your Signature Fragrance</p>
+   <div class="hero-btns">
+    <a href="#collection"><button class="btn-gold">Our Collection</button></a>
+    <button class="btn-outline hidden" id="offersBtn">Offers</button>
+   </div>
   </div>
+ </section>
 
-  <section id="collection">
-    <div class="section-head">
-      <div class="eyebrow">THE COLLECTION</div>
-      <h2 class="section-title">OUR PERFUMES</h2>
-    </div>
-    <div class="filters">
-      <button class="selected" data-category="All">All</button>
-      <button data-category="Men">Men</button>
-      <button data-category="Women">Women</button>
-      <button data-category="Unisex">Unisex</button>
-      <button data-category="Offers">Offers</button>
-    </div>
-    <div id="products" class="products">
-      <div class="empty">Loading collection…</div>
-    </div>
-  </section>
-
-  <div class="story" id="story">
-    <div class="eyebrow">OUR STORY</div>
-    <h2>Crafted to be Remembered</h2>
-    <p>Every OXYS fragrance is chosen for character, longevity and presence — a scent that enters the room before you do, and lingers after you leave.</p>
-    <div class="features">
-      <div class="feature"><span class="serif">LONG LASTING</span><span>Rich notes that stay with you all day</span></div>
-      <div class="feature"><span class="serif">PREMIUM BLENDS</span><span>Carefully selected luxury perfumes</span></div>
-      <div class="feature"><span class="serif">FOR HIM &amp; HER</span><span>Men, Women and Unisex collections</span></div>
-    </div>
+ <main class="shop" id="collection">
+  <h2>Our Collection</h2>
+  <div class="controls">
+   <div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Perfume ka naam search karen…"></div>
+   <div class="sort-wrap"><label for="sortSelect">Sort</label>
+    <select id="sortSelect">
+     <option value="featured">Featured</option>
+     <option value="low">Price: kam se zyada</option>
+     <option value="high">Price: zyada se kam</option>
+     <option value="discount">Sab se zyada discount</option>
+    </select></div>
   </div>
+  <div class="filters" id="filters">
+   <button class="selected" data-category="All">All Perfumes</button>
+   <button data-category="Men">Men</button>
+   <button data-category="Women">Women</button>
+   <button data-category="Unisex">Unisex</button>
+   <button data-category="Offers">Offers</button>
+  </div>
+  <div id="products" style="margin-top:40px"><div class="state">Collection load ho rahi hai…</div></div>
+ </main>
 </div>
 
-<div id="loginPanel" class="admin-wrap hidden">
-  <h2>Admin Login</h2>
-  <p class="hint">Sign in to manage your fragrance collection.</p>
-  <label>Email Address</label>
-  <input id="loginEmail" type="email" placeholder="Your admin email" autocomplete="username">
-  <label>Password</label>
-  <input id="loginPassword" type="password" placeholder="Your password" autocomplete="current-password">
-  <div class="admin-actions">
-    <button id="loginBtn">Login</button>
-    <button class="btn-ghost" data-back>Back to Store</button>
-  </div>
-  <p id="loginStatus" class="status"></p>
-</div>
-
-<div id="dashboard" class="admin-wrap hidden">
-  <h2>OXYS Admin Dashboard</h2>
-  <p class="hint">Add and manage your perfume products here. Products you save appear on the public store for every customer.</p>
-
-  <form id="productForm">
-    <input type="hidden" id="productId">
-
-    <label>Product Name *</label>
-    <input id="productName" required placeholder="e.g. Royal Oud">
-
-    <div class="form-grid">
-      <div>
-        <label>Brand</label>
-        <input id="productBrand" placeholder="e.g. OXYS">
-      </div>
-      <div>
-        <label>Category *</label>
-        <select id="productCategory" required>
-          <option value="Men">Men</option>
-          <option value="Women">Women</option>
-          <option value="Unisex">Unisex</option>
-        </select>
-      </div>
-      <div>
-        <label>Size</label>
-        <input id="productSize" placeholder="e.g. 100ml">
-      </div>
-      <div>
-        <label>Price (Rs) *</label>
-        <input id="productPrice" type="number" min="0" step="0.01" required placeholder="e.g. 5000">
-      </div>
-      <div>
-        <label>Discount %</label>
-        <input id="productDiscount" type="number" min="0" max="90" step="1" placeholder="e.g. 20 (0 = no discount)">
-      </div>
-    </div>
-
-    <label>Description</label>
-    <textarea id="productDescription" rows="4" placeholder="Describe your fragrance"></textarea>
-
-    <label>Product Photo</label>
-    <input id="productImage" type="file" accept="image/*">
-    <img id="currentPhoto" class="preview-img hidden" alt="Current product photo">
-    <p class="hint" style="font-size:12px">Choose a clear product photo. When editing, leave this empty to keep the existing photo.</p>
-
-    <div class="admin-actions">
-      <button id="saveBtn" type="submit">Save Product</button>
-      <button id="cancelEdit" type="button" class="btn-ghost hidden">Cancel Edit</button>
-      <button type="button" class="btn-ghost" data-back>Back to Store</button>
-    </div>
-  </form>
-
-  <p id="adminStatus" class="status"></p>
-  <h2>Your Products</h2>
-  <div id="adminProducts"></div>
-</div>
-
-<footer>
-  <div class="serif">OXYS FRAGRANCES</div>
-  © 2026 OXYS FRAGRANCES · ALL RIGHTS RESERVED
+<footer id="shopFooter">
+ <div id="logoFooter"></div>
+ <div class="copy">© 2026 OXYS FRAGRANCES. All Rights Reserved.</div>
+ <button class="admin-link" data-admin-open>Admin Login</button>
 </footer>
+
+<style>
+/* Admin */
+.admin-view{max-width:64rem;margin:0 auto;padding:0 16px 80px}
+.admin-bar{display:flex;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid var(--hdr)}
+.back-btn{width:40px;height:40px;border-radius:50%;background:transparent;border:1px solid rgba(214,179,106,.5);color:var(--gold);font-size:20px;flex:none}
+.back-btn:hover{background:rgba(255,255,255,.1)}
+.admin-bar h2{font-size:18px;letter-spacing:.18em;text-transform:uppercase;margin:0}
+.admin-bar .sub{color:#cbbd97;font-size:12px;font-weight:300;margin-top:3px}
+.logout-btn{margin-left:auto;background:transparent;border:1px solid rgba(214,179,106,.5);color:var(--pale);padding:9px 14px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.login-card{max-width:28rem;margin:48px auto 0;border:1px solid var(--border);background:var(--surface);padding:40px 24px;text-align:center}
+.login-card h2{font-size:24px;letter-spacing:.14em;text-transform:uppercase;margin:20px 0 8px}
+.login-card p{color:var(--dim);font-weight:300;font-size:14px;line-height:1.7;margin:0 0 24px}
+.field{text-align:left;margin-bottom:16px}
+.field label{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--cream);padding:12px 14px;font-size:16px;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold)}
+.err-box{border:1px solid #7c352b;background:rgba(124,53,43,.18);color:#f0b4a8;padding:11px 14px;font-size:14px;text-align:left;margin-bottom:16px;line-height:1.6}
+.ok-box{border:1px solid #2e5c3a;background:rgba(46,92,58,.18);color:#a8e0b8;padding:11px 14px;font-size:14px;text-align:left;margin-bottom:16px;line-height:1.6}
+.submit-gold{width:100%;background:var(--gold);color:#111;border:0;padding:14px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.submit-gold:disabled{opacity:.55;cursor:wait}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px}
+.stat{border:1px solid var(--border);background:var(--surface);padding:16px 12px;text-align:center}
+.stat .num{font-family:Georgia,serif;font-size:30px;color:var(--pale)}
+.stat .lbl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:5px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tabs button{padding:10px 16px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;background:var(--surface);color:var(--cream);border:1px solid var(--border)}
+.tabs button.selected{background:var(--gold);color:#111;border-color:var(--gold)}
+.add-btn{margin-top:24px;width:100%;background:var(--gold);color:#111;border:0;padding:16px 24px;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+@media(min-width:640px){.add-btn{width:auto}}
+.panel-card{margin-top:24px;border:1px solid var(--border);background:var(--surface);padding:24px 20px}
+.panel-card h3{font-size:24px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 22px}
+.admin-empty{margin-top:24px;border:1px dashed var(--border);background:var(--surface);padding:56px 24px;text-align:center}
+.admin-empty h3{font-size:20px;letter-spacing:.14em;text-transform:uppercase;margin:18px 0 8px}
+.admin-empty p{color:var(--dim);font-weight:300;line-height:1.7;margin:0}
+.admin-list{margin-top:24px;border:1px solid var(--border);background:var(--surface)}
+.admin-row{display:flex;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}
+.admin-row:last-child{border-bottom:0}
+.admin-row img,.admin-thumb{width:52px;height:64px;object-fit:cover;background:#000;flex:none}
+.admin-row .info{flex:1;min-width:0}
+.admin-row .name{font-family:Georgia,serif;text-transform:uppercase;letter-spacing:.04em;color:var(--cream)}
+.admin-row .det{color:var(--dim);font-size:14px;margin-top:4px;line-height:1.5}
+.icon-square{width:40px;height:40px;background:transparent;border:1px solid var(--border);color:var(--cream);font-size:16px;flex:none}
+.icon-square:hover{border-color:var(--gold);color:var(--gold)}
+.icon-square.danger:hover{border-color:#c0392b;color:#e74c3c}
+.confirm-del{background:#c0392b;color:#fff;border:0;padding:10px 14px;font-size:12px;font-weight:700;letter-spacing:.1em}
+.form-grid{display:grid;gap:24px}
+@media(min-width:640px){.form-grid{grid-template-columns:220px 1fr}}
+.photo-picker{border:1px dashed var(--border);background:var(--surface2);aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--dim);text-align:center;padding:16px;cursor:pointer;position:relative;overflow:hidden}
+.photo-picker img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-picker .cam{font-size:34px;color:var(--gold)}
+.two-col{display:grid;gap:0 16px}
+@media(min-width:640px){.two-col{grid-template-columns:1fr 1fr}.three-col{grid-template-columns:1fr 1fr 1fr}}
+.price-preview{background:var(--surface2);border:1px solid var(--border);padding:13px 16px;font-size:14px;color:var(--cream);margin-bottom:16px;line-height:1.6}
+.price-preview b{color:var(--pale)}
+.checks{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.checks label{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--cream);cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:#a97f1c}
+.save-btn{width:100%;background:#090909;color:var(--pale);border:1px solid var(--menu);padding:15px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.save-btn:disabled{opacity:.55}
+.cancel-btn{width:100%;background:transparent;color:var(--cream);border:1px solid var(--border);padding:13px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-top:10px}
+.helper{color:var(--dim);font-size:13px;font-weight:300;line-height:1.6;margin:-8px 0 16px}
+</style>
+
+<div id="adminView" class="admin-view hidden">
+ <div class="admin-bar">
+  <button class="back-btn" id="adminBack" aria-label="Back to store">‹</button>
+  <span id="logoAdmin"></span>
+  <div><h2>OXYS Admin</h2><div class="sub" id="adminSub">Perfume, price aur discount yahan se manage karen</div></div>
+  <button class="logout-btn hidden" id="logoutBtn2">Logout</button>
+ </div>
+
+ <div id="loginCard" class="login-card">
+  <div id="logoLogin"></div>
+  <h2>Admin Login</h2>
+  <p>Apna admin email aur password likh kar login karen.</p>
+  <div id="loginError" class="err-box hidden"></div>
+  <form id="loginForm">
+   <div class="field"><label>Email</label><input id="loginEmail" type="email" value="admin@oxysfragrances.com" autocomplete="username" required></div>
+   <div class="field"><label>Password</label><input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" required></div>
+   <button class="submit-gold" id="loginBtn" type="submit">🔒 Login Karen</button>
+  </form>
+ </div>
+
+ <div id="panel" class="hidden">
+  <div class="stats">
+   <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Total Perfumes</div></div>
+   <div class="stat"><div class="num" id="statOffers">0</div><div class="lbl">Offers Live</div></div>
+   <div class="stat"><div class="num" id="statOos">0</div><div class="lbl">Out of Stock</div></div>
+  </div>
+  <div class="tabs" id="adminTabs">
+   <button class="selected" data-tab="perfumes">▦ Perfumes</button>
+   <button data-tab="settings">⚙ Shop Settings</button>
+   <button data-tab="account">🔒 Admin Account</button>
+  </div>
+
+  <div id="tab-perfumes">
+   <button class="add-btn" id="addBtn">＋ Naya Perfume Add Karen</button>
+   <div id="productFormWrap"></div>
+   <div id="adminListWrap"><div class="state">Perfumes load ho rahe hain…</div></div>
+  </div>
+
+  <div id="tab-settings" class="hidden">
+   <form class="panel-card" id="settingsForm">
+    <h3>Shop Settings</h3>
+    <div id="settingsMsg"></div>
+    <div class="field"><label>Upar Wali Patti ka Text</label><input id="setAnnounce" placeholder="Maslan: New collection aa gayi hai"></div>
+    <div class="field"><label>Hero Headline (bari tasveer par)</label><input id="setHero" placeholder="Scent of Luxury"></div>
+    <div class="field"><label>WhatsApp Order Number</label><input id="setWhatsapp" placeholder="Maslan: 923001234567"></div>
+    <p class="helper">Country code ke saath likhen, + ya space ke baghair. Khali chhoren to WhatsApp button nahi dikhega.</p>
+    <button class="submit-gold" type="submit">Settings Save Karen</button>
+   </form>
+  </div>
+
+  <div id="tab-account" class="hidden">
+   <form class="panel-card" id="accountForm">
+    <h3>Admin Account</h3>
+    <div id="accountMsg"></div>
+    <div class="field"><label>Purana Password</label><input id="accOld" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label>Admin Email</label><input id="accEmail" type="email" autocomplete="username"></div>
+    <div class="field"><label>Naya Password</label><input id="accNew" type="password" autocomplete="new-password" placeholder="Khali chhoren agar nahi badalna"></div>
+    <button class="submit-gold" type="submit" id="accBtn">Email / Password Badlen</button>
+   </form>
+  </div>
+ </div>
+</div>
+
+<div id="modalWrap"></div>
+<div id="drawerWrap"></div>
+<div id="toastWrap"></div>
 
 <script>
 const SUPABASE_URL = "https://jfblgejzykvsaqrkzgjc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FV-F8blxajm2oF8Orf-LgA_dhLlhSDU";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentCategory="All", searchText="", sortBy="featured";
+let allProducts=[], adminProducts=[], currentUser=null, editingId=null, currentImageUrl="", selectedPhotoFile=null;
+let settings={announce:"",hero:"Scent of Luxury",whatsapp:""};
+try{const s=JSON.parse(localStorage.getItem("oxys-settings")||"null");if(s)settings={...settings,...s};}catch(e){}
+let bag=[];try{bag=JSON.parse(localStorage.getItem("oxys-bag")||"[]");}catch(e){bag=[];}
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"Rs "+Number(v||0).toLocaleString("en-PK",{maximumFractionDigits:0});
 
-let currentCategory = "All";
-let currentUser = null;
-let currentImageUrl = "";
-let allProducts = [];
-
-const $ = id => document.getElementById(id);
-
-function escapeHtml(value){
-  return String(value ?? "").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Circular OXYS emblem (recreated as inline SVG, gold on black) */
+function logoSVG(size){
+ return `<svg class="logo-img" width="${size}" height="${size}" viewBox="0 0 200 200" role="img" aria-label="OXYS FRAGRANCES logo">
+ <circle cx="100" cy="100" r="98" fill="#050505"/>
+ <circle cx="100" cy="100" r="92" fill="none" stroke="#d6b36a" stroke-width="2"/>
+ <circle cx="100" cy="100" r="84" fill="none" stroke="#8a6d34" stroke-width="1"/>
+ <g fill="none" stroke="#d6b36a" stroke-width="3">
+  <rect x="86" y="34" width="28" height="18" fill="#d6b36a" stroke="none"/>
+  <path d="M92 52 h16 v10 h-16 z" fill="#a97f1c" stroke="none"/>
+  <path d="M78 78 q22-16 44 0 v34 q0 10-10 10 h-24 q-10 0-10-10 z"/>
+ </g>
+ <path d="M128 44 q22-14 30 4 q-16 8-30-4z" fill="#d6b36a" opacity=".85"/>
+ <path d="M70 128 q30-18 60 0 q-30 10-60 0z" fill="#d6b36a"/>
+ <text x="100" y="158" text-anchor="middle" font-family="Georgia,serif" font-size="34" letter-spacing="6" fill="#d6b36a">OXYS</text>
+ <text x="100" y="178" text-anchor="middle" font-family="Georgia,serif" font-size="11" letter-spacing="5" fill="#f4dfad">— FRAGRANCES —</text>
+ </svg>`;
 }
-function escapeAttr(value){ return escapeHtml(value); }
-function money(value){
-  return "Rs. " + Number(value || 0).toLocaleString("en-PK",{maximumFractionDigits:2});
-}
+$("logoHeader").innerHTML=logoSVG(44);
+$("logoHero").innerHTML=logoSVG(112);
+$("logoFooter").innerHTML=logoSVG(56);
+$("logoAdmin").innerHTML=logoSVG(44);
+$("logoLogin").innerHTML=logoSVG(80);
 
-/* The products table has name/category/price/description/image_url/active.
-   Brand, size and discount have no columns, so they are stored in a small
-   marker at the end of description and parsed back out for display/editing.
-   The marker is never shown to customers. */
-const META_RE = /\s*\[OXYS_META:([^\]]*)\]\s*$/;
+function toast(msg){$("toastWrap").innerHTML=`<div class="toast"><b>✓</b>${esc(msg)}</div>`;setTimeout(()=>$("toastWrap").innerHTML="",3400);}
+function applySettings(){
+ const a=$("announce");
+ if(settings.announce){a.textContent=settings.announce;a.classList.remove("hidden");}else a.classList.add("hidden");
+ $("heroHeadline").textContent=settings.hero||"Scent of Luxury";
+}
+applySettings();
+
+/* Brand/size/discount/signature/stock live in a marker in description
+   (products table has no columns for them). Never shown to customers. */
+const META_RE=/\s*\[OXYS_META:([^\]]*)\]\s*$/;
 function parseMeta(description){
-  const text = String(description || "");
-  const m = text.match(META_RE);
-  const meta = {brand:"", size:"", discount:0, description:text.trim()};
-  if(!m) return meta;
-  meta.description = text.replace(META_RE,"").trim();
-  for(const pair of m[1].split("&")){
-    const i = pair.indexOf("=");
-    if(i < 0) continue;
-    const k = pair.slice(0,i), v = decodeURIComponent(pair.slice(i+1) || "");
-    if(k === "brand") meta.brand = v;
-    if(k === "size") meta.size = v;
-    if(k === "discount") meta.discount = Math.min(90, Math.max(0, Number(v) || 0));
-  }
-  return meta;
+ const text=String(description||"");const m=text.match(META_RE);
+ const meta={brand:"",size:"",discount:0,signature:false,inStock:true,description:text.trim()};
+ if(!m)return meta;
+ meta.description=text.replace(META_RE,"").trim();
+ for(const pair of m[1].split("&")){const i=pair.indexOf("=");if(i<0)continue;
+  const k=pair.slice(0,i),v=decodeURIComponent(pair.slice(i+1)||"");
+  if(k==="brand")meta.brand=v;if(k==="size")meta.size=v;
+  if(k==="discount")meta.discount=Math.min(90,Math.max(0,Number(v)||0));
+  if(k==="signature")meta.signature=v==="1";
+  if(k==="stock")meta.inStock=v!=="0";}
+ return meta;
 }
-function buildDescription(description, brand, size, discount){
-  const clean = String(description || "").replace(META_RE,"").trim();
-  const parts = [];
-  if(brand) parts.push("brand=" + encodeURIComponent(brand));
-  if(size) parts.push("size=" + encodeURIComponent(size));
-  if(discount > 0) parts.push("discount=" + discount);
-  if(!parts.length) return clean;
-  return (clean ? clean + "\n\n" : "") + "[OXYS_META:" + parts.join("&") + "]";
+function buildDescription(description,brand,size,discount,signature,inStock){
+ const clean=String(description||"").replace(META_RE,"").trim();const parts=[];
+ if(brand)parts.push("brand="+encodeURIComponent(brand));
+ if(size)parts.push("size="+encodeURIComponent(size));
+ if(discount>0)parts.push("discount="+discount);
+ if(signature)parts.push("signature=1");
+ if(!inStock)parts.push("stock=0");
+ if(!parts.length)return clean;
+ return (clean?clean+"\n\n":"")+"[OXYS_META:"+parts.join("&")+"]";
 }
 function enrich(p){
-  const meta = parseMeta(p.description);
-  const price = Number(p.price || 0);
-  const finalPrice = meta.discount > 0 ? Math.round(price * (100 - meta.discount)) / 100 : price;
-  return {...p, ...meta, price, finalPrice};
+ const meta=parseMeta(p.description);const price=Number(p.price||0);
+ const finalPrice=meta.discount>0?Math.round(price*(100-meta.discount))/100:price;
+ return {...p,...meta,price,finalPrice,active:p.active!==false};
+}
+function metaLine(p){
+ const size=p.size?(/ml$/i.test(p.size)?p.size:p.size+"ml"):"";
+ return [p.brand||"OXYS Fragrances",p.category,size].filter(Boolean).join(" · ");
+}
+function priceHTML(p,big){
+ const save=p.price-p.finalPrice;
+ return `<span class="price" ${big?'style="font-size:30px"':""}>${money(p.finalPrice)}</span>`+
+  (p.discount>0?`<span class="old">${money(p.price)}</span><span class="save">Save ${money(save)}</span>`:"");
 }
 
-function showOnly(id){
-  ["store","loginPanel","dashboard"].forEach(x => $(x).classList.add("hidden"));
-  $(id).classList.remove("hidden");
-  window.scrollTo({top:0,behavior:"smooth"});
+/* ===== SHOP WHATSAPP NUMBER (default) =====
+   Saif ka asal shop number milte hi yahan likh dein.
+   Admin Dashboard > Shop Settings se bhi badla ja sakta hai. */
+const SHOP_WHATSAPP_NUMBER = "";
+function shopWhatsApp(){
+ const n=String(settings.whatsapp||SHOP_WHATSAPP_NUMBER||"").replace(/\D/g,"");
+ return n.length>=10?n:"";
 }
 
-/* Three-dots menu */
-$("dotsBtn").addEventListener("click", e=>{
-  e.stopPropagation();
-  $("dotsMenu").classList.toggle("hidden");
-});
-document.addEventListener("click", e=>{
-  if(!$("dotsMenu").contains(e.target)) $("dotsMenu").classList.add("hidden");
-});
-function closeMenu(){ $("dotsMenu").classList.add("hidden"); }
-
+/* ---------- Storefront ---------- */
+function cardHTML(p){
+ return `<article class="card">
+  <button class="card-img" data-open="${esc(p.id)}" aria-label="${esc(p.name)}">
+   ${p.discount>0?`<span class="badge-off">-${p.discount}%</span>`:""}
+   ${p.signature?`<span class="badge-sig">Signature</span>`:""}
+   ${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`
+     :`<div class="no-photo">${logoSVG(64)}<span>OXYS</span></div>`}
+   ${!p.inStock?`<span class="oos-strip">Out of Stock</span>`:""}
+  </button>
+  <div class="card-body">
+   <div class="meta">${esc(metaLine(p))}</div>
+   <h3>${esc(p.name)}</h3>
+   <div class="price-row">${priceHTML(p)}</div>
+   <button class="add-bag" data-bag="${esc(p.id)}" ${!p.inStock?"disabled":""}>${p.inStock?"👜 Add to Bag":"Out of Stock"}</button>
+   <button class="add-bag" data-buy="${esc(p.id)}" ${!p.inStock?"disabled":""} style="margin-top:8px;background:#090909;color:var(--pale);border:1px solid var(--menu)">${p.inStock?"⚡ Buy Now":"Out of Stock"}</button>
+  </div></article>`;
+}
 function renderProducts(){
-  const box = $("products");
-  let list = allProducts;
-  if(currentCategory === "Offers") list = list.filter(p => p.discount > 0);
-  else if(currentCategory !== "All") list = list.filter(p => p.category === currentCategory);
-
-  if(!list.length){
-    box.innerHTML = '<div class="empty"><span class="serif">COMING SOON</span>' +
-      (currentCategory === "Offers"
-        ? "No offers right now. Please check back soon."
-        : "No perfumes in this collection yet. New fragrances are on the way.") + "</div>";
-    return;
-  }
-  box.innerHTML = list.map(p => `
-    <article class="card">
-      <div class="img-wrap">
-        ${p.discount > 0 ? `<span class="badge">${p.discount}% OFF</span>` : ""}
-        ${p.image_url
-          ? `<img src="${escapeAttr(p.image_url)}" alt="${escapeAttr(p.name)}" loading="lazy">`
-          : '<div class="no-img">OXYS<br>FRAGRANCES</div>'}
-      </div>
-      <div class="card-body">
-        ${p.brand ? `<div class="brand">${escapeHtml(p.brand)}</div>` : ""}
-        <h3>${escapeHtml(p.name)}</h3>
-        <div class="meta">${escapeHtml(p.category)}${p.size ? " · " + escapeHtml(p.size) : ""}</div>
-        ${p.description ? `<p class="desc">${escapeHtml(p.description)}</p>` : '<p class="desc"></p>'}
-        <div class="price-row">
-          <span class="price">${money(p.finalPrice)}</span>
-          ${p.discount > 0 ? `<span class="old-price">${money(p.price)}</span>` : ""}
-        </div>
-      </div>
-    </article>
-  `).join("");
+ const box=$("products");
+ let list=allProducts.filter(p=>p.active);
+ if(currentCategory==="Offers")list=list.filter(p=>p.discount>0);
+ else if(currentCategory!=="All")list=list.filter(p=>p.category===currentCategory);
+ if(searchText)list=list.filter(p=>(p.name+" "+(p.brand||"")).toLowerCase().includes(searchText));
+ if(sortBy==="low")list=[...list].sort((a,b)=>a.finalPrice-b.finalPrice);
+ else if(sortBy==="high")list=[...list].sort((a,b)=>b.finalPrice-a.finalPrice);
+ else if(sortBy==="discount")list=[...list].sort((a,b)=>b.discount-a.discount);
+ else list=[...list].sort((a,b)=>(b.signature-a.signature));
+ $("offersBtn").classList.toggle("hidden",!allProducts.some(p=>p.discount>0&&p.active));
+ if(!allProducts.length){
+  box.innerHTML=`<div class="empty-card">${logoSVG(80)}<h3>Collection Jald Aa Rahi Hai</h3>
+   <p>Hamari nayi luxury collection tayyar ho rahi hai. Jald hi yahan behtareen perfumes nazar aayenge.</p>
+   <button class="btn-gold" data-admin-open>Admin Login</button></div>`;
+  bindAdminOpen();return;
+ }
+ if(!list.length){
+  box.innerHTML=`<div class="state">Is search mein koi perfume nahi mila.<br><br>
+   <button class="btn-outline" id="clearSearch">Saare Perfumes Dekhen</button></div>`;
+  $("clearSearch").onclick=()=>{searchText="";$("searchInput").value="";currentCategory="All";
+   document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("selected",b.dataset.category==="All"));
+   renderProducts();};
+  return;
+ }
+ box.innerHTML=`<div class="grid">${list.map(cardHTML).join("")}</div>`;
+ box.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProduct(b.dataset.open));
+ box.querySelectorAll("[data-bag]").forEach(b=>b.onclick=()=>addToBag(b.dataset.bag,1));
+ box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>openCheckout(b.dataset.buy,1));
 }
-
+let loadFailed=false;
 async function loadProducts(){
-  const box = $("products");
-  if(!allProducts.length) box.innerHTML = '<div class="empty">Loading collection…</div>';
-  try{
-    const {data,error} = await db.from("products").select("*")
-      .eq("active",true).order("created_at",{ascending:false});
-    if(error) throw error;
-    allProducts = (data || []).map(enrich);
-    renderProducts();
-  }catch(error){
-    /* Backend unreachable (e.g. Supabase project paused / RLS): keep the
-       storefront clean for customers, keep the real error for the admin. */
-    console.error("OXYS: products load failed — check the Supabase project (paused?) and products table RLS anon-read policy.", error);
-    if(!allProducts.length){
-      box.innerHTML = '<div class="empty"><span class="serif">COMING SOON</span>' +
-        "No perfumes in this collection yet. New fragrances are on the way.</div>";
-    }
+ const box=$("products");
+ if(!allProducts.length&&!loadFailed)box.innerHTML='<div class="state">Collection load ho rahi hai…</div>';
+ try{
+  const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
+  if(error)throw error;
+  allProducts=(data||[]).map(enrich);loadFailed=false;renderProducts();
+ }catch(error){
+  console.error("OXYS: products load failed — Supabase project paused ya RLS check karen.",error);
+  loadFailed=true;
+  if(!allProducts.length)renderProducts();
+ }
+}
+document.querySelectorAll("#filters button").forEach(btn=>btn.onclick=()=>{
+ document.querySelectorAll("#filters button").forEach(b=>b.classList.remove("selected"));
+ btn.classList.add("selected");currentCategory=btn.dataset.category;renderProducts();
+});
+$("searchInput").addEventListener("input",e=>{searchText=e.target.value.trim().toLowerCase();renderProducts();});
+$("sortSelect").addEventListener("change",e=>{sortBy=e.target.value;renderProducts();});
+$("searchBtn").onclick=()=>{document.getElementById("collection").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("searchInput").focus(),450);};
+$("offersBtn").onclick=()=>{currentCategory="Offers";
+ document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("selected",b.dataset.category==="Offers"));
+ renderProducts();document.getElementById("collection").scrollIntoView({behavior:"smooth"});};
+
+/* ---------- Product modal ---------- */
+let modalQty=1,modalId=null;
+function openProduct(id){
+ const p=allProducts.find(x=>String(x.id)===String(id));if(!p)return;
+ modalId=p.id;modalQty=1;
+ $("modalWrap").innerHTML=`<div class="overlay" data-close-modal></div>
+ <div class="modal" role="dialog" aria-label="${esc(p.name)}">
+  <button class="close-x" data-close-modal>✕</button>
+  <div class="modal-grid">
+   <div class="modal-img">
+    ${p.discount>0?`<span class="badge-off" style="top:16px;left:16px">-${p.discount}% OFF</span>`:""}
+    ${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}">`:`<div class="no-photo" style="height:100%;min-height:380px">${logoSVG(80)}<span>OXYS</span></div>`}
+   </div>
+   <div class="modal-body">
+    <div class="meta">${esc(metaLine(p))}</div>
+    <h3>${esc(p.name)}</h3>
+    <div class="gold-rule"></div>
+    <div class="price-row">${priceHTML(p,true)}</div>
+    ${p.description?`<p class="desc">${esc(p.description)}</p>`:""}
+    <p class="${p.inStock?"stock-in":"stock-out"}">${p.inStock?"In Stock — order ke liye available hai":"Out of Stock — jald wapas aayega"}</p>
+    <div style="display:flex;gap:12px;align-items:center;margin:18px 0">
+     <div class="qty"><button id="qtyMinus">−</button><span id="qtyVal">1</span><button id="qtyPlus">+</button></div>
+    </div>
+    <button class="submit-gold" id="modalBag" ${!p.inStock?"disabled":""}>👜 Add to Bag — <span id="modalTotal">${money(p.finalPrice)}</span></button>
+    <button class="submit-gold" id="modalBuy" ${!p.inStock?"disabled":""} style="margin-top:10px;background:#090909;color:var(--pale);border:1px solid var(--menu)">⚡ Buy Now</button>
+    ${shopWhatsApp()?`<button class="btn-wa" id="modalWa" style="margin-top:10px;background:transparent;border:1px solid var(--wa);color:#3ddc84">WhatsApp Par Order Karen</button>`:""}
+   </div>
+  </div>
+ </div>`;
+ const upd=()=>{$("qtyVal").textContent=modalQty;$("modalTotal").textContent=money(p.finalPrice*modalQty);};
+ $("qtyMinus").onclick=()=>{modalQty=Math.max(1,modalQty-1);upd();};
+ $("qtyPlus").onclick=()=>{modalQty=Math.min(99,modalQty+1);upd();};
+ $("modalBag").onclick=()=>{addToBag(p.id,modalQty);closeModal();};
+ $("modalBuy").onclick=()=>{closeModal();openCheckout(p.id,modalQty);};
+ const wa=$("modalWa");if(wa)wa.onclick=()=>{closeModal();openCheckout(p.id,modalQty);};
+ document.querySelectorAll("[data-close-modal]").forEach(el=>el.onclick=closeModal);
+}
+function closeModal(){$("modalWrap").innerHTML="";}
+
+/* ---------- Buy Now checkout ---------- */
+function openCheckout(id,qty){
+ const p=allProducts.find(x=>String(x.id)===String(id))||adminProducts.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ let q=Math.max(1,Number(qty)||1);
+ const wa=shopWhatsApp();
+ $("modalWrap").innerHTML=`<div class="overlay" data-close-modal></div>
+ <div class="modal" role="dialog" aria-label="Checkout" style="max-width:34rem">
+  <button class="close-x" data-close-modal>✕</button>
+  <div style="padding:30px 24px">
+   <div style="text-align:center">${logoSVG(64)}
+    <h3 class="serif" style="font-size:24px;letter-spacing:.14em;text-transform:uppercase;margin:14px 0 4px">Checkout</h3>
+    <p style="color:var(--dim);font-weight:300;margin:0 0 20px">Apni detail likhen, order WhatsApp par bhej denge.</p></div>
+   <div style="display:flex;gap:14px;border:1px solid var(--border);background:var(--surface2);padding:14px;margin-bottom:20px">
+    ${p.image_url?`<img src="${esc(p.image_url)}" style="width:64px;height:80px;object-fit:cover" alt="">`:`<div style="width:64px;height:80px;background:#000;display:grid;place-items:center">${logoSVG(44)}</div>`}
+    <div style="flex:1">
+     <div class="meta">${esc(metaLine(p))}</div>
+     <div class="serif" style="font-size:19px;text-transform:uppercase;color:var(--gold);margin-top:4px">${esc(p.name)}</div>
+     <div class="price-row">${priceHTML(p)}</div>
+    </div>
+   </div>
+   <div id="coError" class="err-box hidden"></div>
+   ${wa?"":`<div class="err-box">Shop ka WhatsApp number abhi set nahi hai, is liye order abhi nahi bheja ja sakta. Admin Dashboard &gt; Shop Settings mein number laga den.</div>`}
+   <form id="checkoutForm" novalidate>
+    <div class="field"><label>Apna Naam *</label><input id="coName" placeholder="Maslan: Muhammad Saif" autocomplete="name"></div>
+    <div class="field"><label>Mobile Number *</label><input id="coMobile" type="tel" placeholder="Maslan: 0300 1234567" autocomplete="tel"></div>
+    <div class="field"><label>Poora Address *</label><textarea id="coAddress" rows="2" placeholder="Ghar / gali / mohalla" autocomplete="street-address"></textarea></div>
+    <div class="two-col" style="display:grid;gap:0 16px">
+     <div class="field"><label>City *</label><input id="coCity" placeholder="Maslan: Lahore" autocomplete="address-level2"></div>
+     <div class="field"><label>Quantity</label>
+      <div class="qty" style="height:50px"><button type="button" id="coMinus">−</button><span id="coQty">${q}</span><button type="button" id="coPlus">+</button></div></div>
+    </div>
+    <div class="field"><label>Note (optional)</label><input id="coNote" placeholder="Koi khaas baat ho to likh den"></div>
+    <div class="price-preview" id="coSummary"></div>
+    <button class="btn-wa" type="submit" ${wa?"":"disabled style='opacity:.45'"}>💬 Order on WhatsApp</button>
+    <p class="helper" style="margin-top:12px;text-align:center">Delivery charges order confirm karte waqt bataye jayenge.</p>
+   </form>
+  </div>
+ </div>`;
+ const summary=()=>{
+  const total=p.finalPrice*q;
+  $("coSummary").innerHTML=
+   `${esc(p.name)}${p.size?" ("+esc(p.size)+")":""} × ${q}<br>`+
+   (p.discount>0?`Price: <s>${money(p.price)}</s> &nbsp; Discount: ${p.discount}% off<br>`:`Price: ${money(p.price)}<br>`)+
+   `Final price: ${money(p.finalPrice)} &nbsp;·&nbsp; <b>Total: ${money(total)}</b>`;
+  $("coQty").textContent=q;
+ };
+ summary();
+ $("coMinus").onclick=()=>{q=Math.max(1,q-1);summary();};
+ $("coPlus").onclick=()=>{q=Math.min(99,q+1);summary();};
+ document.querySelectorAll("[data-close-modal]").forEach(el=>el.onclick=closeModal);
+ $("checkoutForm").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("coName").value.trim(),mobile=$("coMobile").value.trim(),
+        address=$("coAddress").value.trim(),city=$("coCity").value.trim(),note=$("coNote").value.trim();
+  const err=$("coError");const missing=[];
+  if(!name)missing.push("naam");
+  if(!mobile||mobile.replace(/\D/g,"").length<10)missing.push("sahi mobile number");
+  if(!address)missing.push("poora address");
+  if(!city)missing.push("city");
+  if(missing.length){
+   err.textContent="Meharbani karke ye likh den: "+missing.join(", ")+".";
+   err.classList.remove("hidden");err.scrollIntoView({behavior:"smooth",block:"center"});return;
   }
+  if(!wa){err.textContent="Shop ka WhatsApp number abhi set nahi hai.";err.classList.remove("hidden");return;}
+  const total=p.finalPrice*q;
+  const lines=[
+   "Assalam-o-Alaikum! Mujhe OXYS FRAGRANCES se order karna hai.",
+   "",
+   "Perfume: "+p.name+(p.brand?" ("+p.brand+")":""),
+   p.size?"Size: "+p.size:"",
+   "Quantity: "+q,
+   p.discount>0?"Price: "+money(p.price)+" ("+p.discount+"% off)":"",
+   "Final Price: "+money(p.finalPrice),
+   "Total: "+money(total),
+   "",
+   "Naam: "+name,
+   "Mobile: "+mobile,
+   "Address: "+address,
+   "City: "+city,
+   note?"Note: "+note:""
+  ].filter(Boolean).join("\n");
+  window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(lines),"_blank");
+  closeModal();toast("Order WhatsApp par bhej diya gaya.");
+ };
 }
 
-document.querySelectorAll(".filters button").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("selected"));
-    btn.classList.add("selected");
-    currentCategory = btn.dataset.category;
-    renderProducts();
-  });
-});
-
-/* Admin auth — same Supabase Auth + admin_users check as before */
-function setAdminUI(isAdmin){
-  $("adminNav").classList.toggle("hidden", isAdmin);
-  $("dashboardNav").classList.toggle("hidden", !isAdmin);
-  $("logoutBtn").classList.toggle("hidden", !isAdmin);
+/* ---------- Bag ---------- */
+function saveBag(){localStorage.setItem("oxys-bag",JSON.stringify(bag));renderBagCount();}
+function renderBagCount(){
+ const n=bag.reduce((s,i)=>s+i.qty,0);
+ $("bagCount").textContent=n;$("bagCount").classList.toggle("hidden",!n);
+ $("bagNavText").textContent="My Bag"+(n?" ("+n+")":"");
 }
-async function checkAdmin(user, openDashboard){
-  const {data,error} = await db.from("admin_users").select("user_id")
-    .eq("user_id",user.id).maybeSingle();
-  if(error || !data){
-    $("loginStatus").textContent = "This account is not registered as an admin.";
-    await db.auth.signOut();
-    currentUser = null;
-    setAdminUI(false);
-    return false;
-  }
-  currentUser = user;
-  setAdminUI(true);
-  if(openDashboard){
-    showOnly("dashboard");
-    resetForm();
-    loadAdminProducts();
-  }
-  return true;
+function addToBag(id,qty){
+ const found=bag.find(i=>String(i.id)===String(id));
+ if(found)found.qty=Math.min(99,found.qty+qty);else bag.push({id,qty});
+ saveBag();
+ const p=allProducts.find(x=>String(x.id)===String(id));
+ toast((p?p.name:"Perfume")+" bag mein add ho gaya.");
 }
-
-$("adminNav").addEventListener("click", async ()=>{
-  closeMenu();
-  showOnly("loginPanel");
-  $("loginStatus").textContent = "";
-  const {data} = await db.auth.getSession();
-  if(data.session) await checkAdmin(data.session.user, true);
-});
-$("dashboardNav").addEventListener("click", ()=>{
-  closeMenu();
-  showOnly("dashboard");
-  loadAdminProducts();
-});
-document.querySelectorAll("[data-back]").forEach(b=>
-  b.addEventListener("click", ()=>{ showOnly("store"); loadProducts(); }));
-
-$("loginBtn").addEventListener("click", async ()=>{
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
-  if(!email || !password){
-    $("loginStatus").textContent = "Please enter your email and password.";
-    return;
-  }
-  $("loginBtn").disabled = true;
-  $("loginStatus").textContent = "Signing in…";
-  const {data,error} = await db.auth.signInWithPassword({email,password});
-  $("loginBtn").disabled = false;
-  if(error){
-    $("loginStatus").textContent = error.message;
-    return;
-  }
-  $("loginPassword").value = "";
-  await checkAdmin(data.user, true);
-});
-$("loginPassword").addEventListener("keydown", e=>{
-  if(e.key === "Enter") $("loginBtn").click();
-});
-
-$("logoutBtn").addEventListener("click", async ()=>{
-  closeMenu();
-  await db.auth.signOut();
-  currentUser = null;
-  setAdminUI(false);
-  showOnly("store");
-  loadProducts();
-});
-
-/* Admin products CRUD — same products table and product-images bucket */
-function resetForm(){
-  $("productForm").reset();
-  $("productId").value = "";
-  currentImageUrl = "";
-  $("currentPhoto").classList.add("hidden");
-  $("currentPhoto").removeAttribute("src");
-  $("saveBtn").textContent = "Save Product";
-  $("cancelEdit").classList.add("hidden");
+function openBag(){
+ const items=bag.map(i=>({...i,p:allProducts.find(x=>String(x.id)===String(i.id))})).filter(i=>i.p);
+ const total=items.reduce((s,i)=>s+i.p.finalPrice*i.qty,0);
+ const saving=items.reduce((s,i)=>s+(i.p.price-i.p.finalPrice)*i.qty,0);
+ $("drawerWrap").innerHTML=`<div class="overlay" data-close-drawer></div>
+ <div class="drawer" role="dialog" aria-label="My Bag">
+  <div class="drawer-head"><h3>👜 My Bag</h3><button class="icon-btn" data-close-drawer>✕</button></div>
+  <div class="drawer-items">
+   ${items.length?items.map(i=>`<div class="bag-row">
+     ${i.p.image_url?`<img src="${esc(i.p.image_url)}" alt="">`:`<div class="bag-thumb" style="display:grid;place-items:center">${logoSVG(40)}</div>`}
+     <div style="flex:1">
+      <div class="serif" style="text-transform:uppercase;color:var(--gold)">${esc(i.p.name)}</div>
+      <div style="color:var(--dim);font-size:13px;margin:4px 0">${esc(i.p.category)}${i.p.size?" · "+esc(i.p.size):""} · ${money(i.p.finalPrice)}</div>
+      <div class="qty"><button data-dec="${esc(i.id)}">−</button><span>${i.qty}</span><button data-inc="${esc(i.id)}">+</button></div>
+     </div>
+     <div style="text-align:right"><div>${money(i.p.finalPrice*i.qty)}</div>
+      <button class="icon-btn" data-remove="${esc(i.id)}" aria-label="Remove" style="color:var(--dim)">🗑</button></div>
+    </div>`).join("")
+   :`<div class="state">${logoSVG(80)}<h3 class="serif" style="letter-spacing:.14em;text-transform:uppercase;color:var(--cream)">Bag Khali Hai</h3>
+     <p>Abhi bag mein koi perfume nahi hai.</p>
+     <button class="btn-gold" data-close-drawer>Collection Dekhen</button></div>`}
+  </div>
+  ${items.length?`<div class="drawer-foot">
+   ${saving>0?`<div style="color:var(--orange-t);margin-bottom:8px">Discount se bachat -${money(saving)}</div>`:""}
+   <div style="font-size:18px;margin-bottom:14px">Total <b style="color:var(--pale)">${money(total)}</b></div>
+   ${shopWhatsApp()
+     ?`<button class="btn-wa" id="bagWa">💬 WhatsApp Par Order Bhejen</button>`
+     :`<button class="submit-gold" id="bagCopy">Order Summary Copy Karen</button>`}
+   <p class="helper" style="margin-top:12px;text-align:center">Delivery charges order confirm karte waqt bataye jayenge.</p>
+  </div>`:""}
+ </div>`;
+ document.querySelectorAll("[data-close-drawer]").forEach(el=>el.onclick=()=>$("drawerWrap").innerHTML="");
+ const upd=(id,d)=>{const it=bag.find(i=>String(i.id)===String(id));if(!it)return;
+  it.qty+=d;if(it.qty<1)bag=bag.filter(i=>String(i.id)!==String(id));saveBag();openBag();};
+ document.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>upd(b.dataset.inc,1));
+ document.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>upd(b.dataset.dec,-1));
+ document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{bag=bag.filter(i=>String(i.id)!==String(b.dataset.remove));saveBag();openBag();});
+ const summaryText=()=>"Assalam-o-Alaikum! Mujhe OXYS FRAGRANCES se order karna hai.\n\n"+
+  items.map(i=>`• ${i.p.name}${i.p.size?" ("+i.p.size+")":""} × ${i.qty} = ${money(i.p.finalPrice*i.qty)}`).join("\n")+
+  `\n\nTotal: ${money(total)}`;
+ const waBtn=$("bagWa");if(waBtn)waBtn.onclick=()=>{
+  window.open("https://wa.me/"+shopWhatsApp()+"?text="+encodeURIComponent(summaryText()),"_blank");};
+ const copyBtn=$("bagCopy");if(copyBtn)copyBtn.onclick=async()=>{
+  try{await navigator.clipboard.writeText(summaryText());toast("Order summary copy ho gayi.");}
+  catch(e){toast("Copy nahi ho saka.");}};
 }
-$("cancelEdit").addEventListener("click", resetForm);
+$("bagBtn").onclick=openBag;
+renderBagCount();
+
+/* ---------- Admin ---------- */
+function showStore(){$("adminView").classList.add("hidden");$("store").classList.remove("hidden");$("shopFooter").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+function showAdmin(){$("store").classList.add("hidden");$("shopFooter").classList.add("hidden");$("adminView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+function bindAdminOpen(){document.querySelectorAll("[data-admin-open]").forEach(b=>b.onclick=openAdmin);}
+bindAdminOpen();
+$("dotsBtn").onclick=e=>{e.stopPropagation();$("dotsMenu").classList.toggle("hidden");};
+document.addEventListener("click",e=>{if(!$("dotsMenu").contains(e.target))$("dotsMenu").classList.add("hidden");});
+$("bagNav").onclick=()=>{$("dotsMenu").classList.add("hidden");openBag();};
+$("collectionNav").onclick=()=>{$("dotsMenu").classList.add("hidden");showStore();setTimeout(()=>document.getElementById("collection").scrollIntoView({behavior:"smooth"}),60);};
+$("adminNav").onclick=()=>{$("dotsMenu").classList.add("hidden");openAdmin();};
+$("adminBack").onclick=()=>{showStore();loadProducts();};
+
+async function openAdmin(){
+ showAdmin();
+ try{
+  const {data}=await db.auth.getSession();
+  if(data.session&&await checkAdmin(data.session.user))return;
+ }catch(e){console.error(e);}
+ showLogin();
+}
+function showLogin(){
+ $("panel").classList.add("hidden");$("loginCard").classList.remove("hidden");
+ $("logoutBtn2").classList.add("hidden");
+ $("adminSub").textContent="Perfume, price aur discount yahan se manage karen";
+}
+function backendDownMsg(){
+ return "Admin system abhi band hai (backend paused lag raha hai). Thodi dair baad dobara try karen — agar phir bhi na chale to Supabase project Restore karna hoga.";
+}
+async function checkAdmin(user){
+ try{
+  const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  if(!data){
+   await db.auth.signOut();currentUser=null;
+   showLogin();
+   const e=$("loginError");e.textContent="Ye account admin ke tor par registered nahi hai.";e.classList.remove("hidden");
+   return false;
+  }
+ }catch(err){
+  console.error(err);showLogin();
+  const e=$("loginError");e.textContent=backendDownMsg();e.classList.remove("hidden");
+  return false;
+ }
+ currentUser=user;
+ $("adminNavText").textContent="Admin Panel";
+ $("loginCard").classList.add("hidden");$("panel").classList.remove("hidden");
+ $("logoutBtn2").classList.remove("hidden");
+ $("adminSub").textContent="Logged in: "+(user.email||"");
+ fillSettings();await loadAdminProducts();
+ return true;
+}
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+ const btn=$("loginBtn"),err=$("loginError");
+ err.classList.add("hidden");btn.disabled=true;btn.textContent="Wait Karen…";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  $("loginPassword").value="";
+  if(await checkAdmin(data.user))toast("Login ho gaya. Khush aamdeed!");
+ }catch(ex){
+  console.error(ex);
+  const m=String(ex.message||"");
+  err.textContent=/invalid login|invalid credentials/i.test(m)
+    ?"Email ya password ghalat hai. Dobara check karke likhen."
+    :/fetch|network|failed/i.test(m)?backendDownMsg():m||backendDownMsg();
+  err.classList.remove("hidden");
+ }finally{btn.disabled=false;btn.innerHTML="🔒 Login Karen";}
+};
+$("logoutBtn2").onclick=async()=>{
+ try{await db.auth.signOut();}catch(e){}
+ currentUser=null;$("adminNavText").textContent="Admin Login";
+ showStore();loadProducts();toast("Logout ho gaya.");
+};
+document.querySelectorAll("#adminTabs button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("#adminTabs button").forEach(x=>x.classList.remove("selected"));
+ b.classList.add("selected");
+ ["perfumes","settings","account"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
+});
 
 async function loadAdminProducts(){
-  const box = $("adminProducts");
-  box.innerHTML = "Loading…";
-  const {data,error} = await db.from("products").select("*")
-    .order("created_at",{ascending:false});
-  if(error){
-    box.textContent = "Could not load products: " + error.message;
-    return;
-  }
-  if(!data || !data.length){
-    box.innerHTML = '<p class="hint">No products added yet. Add your first perfume above.</p>';
-    return;
-  }
-  box.innerHTML = data.map(raw=>{
-    const p = enrich(raw);
-    return `
-    <div class="product-row">
-      <div><strong>${escapeHtml(p.name)}</strong><br>
-      <small>${escapeHtml(p.category)}${p.size ? " · " + escapeHtml(p.size) : ""} · ${money(p.finalPrice)}${p.discount > 0 ? " (" + p.discount + "% off " + money(p.price) + ")" : ""} · ${p.active ? "Active" : "Inactive"}</small></div>
-      <div class="admin-actions">
-        <button type="button" data-edit="${escapeAttr(p.id)}">Edit</button>
-        <button type="button" class="btn-danger" data-delete="${escapeAttr(p.id)}">Delete</button>
-      </div>
-    </div>`;
-  }).join("");
-  box.querySelectorAll("[data-edit]").forEach(b=>
-    b.addEventListener("click", ()=>editProduct(b.dataset.edit)));
-  box.querySelectorAll("[data-delete]").forEach(b=>
-    b.addEventListener("click", ()=>deleteProduct(b.dataset.delete)));
+ const wrap=$("adminListWrap");
+ wrap.innerHTML='<div class="state">Perfumes load ho rahe hain…</div>';
+ try{
+  const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+  if(error)throw error;
+  adminProducts=(data||[]).map(enrich);
+ }catch(err){
+  console.error(err);
+  wrap.innerHTML=`<div class="admin-empty">${logoSVG(64)}<h3>System Band Hai</h3><p>${backendDownMsg()}</p></div>`;
+  updateStats();return;
+ }
+ updateStats();renderAdminList();
 }
-
-async function editProduct(id){
-  const {data,error} = await db.from("products").select("*").eq("id",id).single();
-  if(error){ $("adminStatus").textContent = error.message; return; }
-  const p = enrich(data);
-  $("productId").value = data.id;
-  $("productName").value = data.name || "";
-  $("productBrand").value = p.brand || "";
-  $("productCategory").value = data.category || "Men";
-  $("productSize").value = p.size || "";
-  $("productPrice").value = data.price;
-  $("productDiscount").value = p.discount || "";
-  $("productDescription").value = p.description || "";
-  currentImageUrl = data.image_url || "";
-  if(currentImageUrl){
-    $("currentPhoto").src = currentImageUrl;
-    $("currentPhoto").classList.remove("hidden");
-  }else{
-    $("currentPhoto").classList.add("hidden");
-  }
-  $("saveBtn").textContent = "Update Product";
-  $("cancelEdit").classList.remove("hidden");
-  window.scrollTo({top:0,behavior:"smooth"});
+function updateStats(){
+ $("statTotal").textContent=adminProducts.length;
+ $("statOffers").textContent=adminProducts.filter(p=>p.discount>0&&p.active).length;
+ $("statOos").textContent=adminProducts.filter(p=>!p.inStock).length;
 }
-
+function renderAdminList(){
+ const wrap=$("adminListWrap");
+ if(!adminProducts.length){
+  wrap.innerHTML=`<div class="admin-empty">${logoSVG(64)}<h3>Abhi Koi Perfume Nahi</h3>
+   <p>Upar wale button se apna pehla perfume add karen — naam, photo, price aur discount likhen, woh foran website par live ho jayega.</p></div>`;
+  return;
+ }
+ wrap.innerHTML=`<div class="admin-list">${adminProducts.map(p=>`
+  <div class="admin-row">
+   ${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:`<div class="admin-thumb" style="display:grid;place-items:center">${logoSVG(38)}</div>`}
+   <div class="info"><div class="name">${esc(p.name)}</div>
+    <div class="det">${esc(p.category)}${p.size?" · "+esc(p.size):""} · ${money(p.finalPrice)}${p.discount>0?" ("+p.discount+"% off, pehle "+money(p.price)+")":""}${!p.inStock?" · Out of stock":""}${p.signature?" · Signature":""}${!p.active?" · Inactive":""}</div></div>
+   <span data-actions="${esc(p.id)}">
+    <button class="icon-square" data-edit="${esc(p.id)}" aria-label="Edit">✎</button>
+    <button class="icon-square danger" data-del="${esc(p.id)}" aria-label="Delete">🗑</button>
+   </span>
+  </div>`).join("")}</div>`;
+ wrap.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openProductForm(adminProducts.find(p=>String(p.id)===String(b.dataset.edit))));
+ wrap.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+  const span=wrap.querySelector(`[data-actions="${CSS.escape(b.dataset.del)}"]`);
+  span.innerHTML=`<button class="confirm-del" data-yes="${esc(b.dataset.del)}">DELETE?</button>
+                  <button class="icon-square" data-no style="width:auto;padding:0 12px">NAHI</button>`;
+  span.querySelector("[data-no]").onclick=renderAdminList;
+  span.querySelector("[data-yes]").onclick=()=>deleteProduct(b.dataset.del);
+ });
+}
 async function deleteProduct(id){
-  if(!confirm("Are you sure you want to delete this product?")) return;
-  const {error} = await db.from("products").delete().eq("id",id);
-  if(error){ $("adminStatus").textContent = error.message; return; }
-  $("adminStatus").textContent = "Product deleted.";
-  await loadAdminProducts();
-  await loadProducts();
+ try{
+  const {error}=await db.from("products").delete().eq("id",id);
+  if(error)throw error;
+  toast("Perfume delete ho gaya.");
+  await loadAdminProducts();await loadProducts();
+ }catch(err){console.error(err);toast("Delete nahi ho saka. Backend check karen.");renderAdminList();}
 }
 
-$("productForm").addEventListener("submit", async e=>{
-  e.preventDefault();
-  if(!currentUser){ $("adminStatus").textContent = "Please log in first."; return; }
-
-  const discount = Math.min(90, Math.max(0, Number($("productDiscount").value) || 0));
-  $("saveBtn").disabled = true;
-  $("adminStatus").textContent = "Saving product…";
-
-  try{
-    let imageUrl = currentImageUrl;
-    const file = $("productImage").files[0];
-
-    if(file){
-      if(!file.type.startsWith("image/")) throw new Error("Please select an image file.");
-      if(file.size > 5*1024*1024) throw new Error("Image must be smaller than 5 MB.");
-      const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
-      const path = currentUser.id + "/" + Date.now() + "." + ext;
-      const {error:uploadError} = await db.storage.from("product-images")
-        .upload(path,file,{upsert:false});
-      if(uploadError) throw uploadError;
-      const {data:urlData} = db.storage.from("product-images").getPublicUrl(path);
-      imageUrl = urlData.publicUrl;
-    }
-
-    const product = {
-      name: $("productName").value.trim(),
-      category: $("productCategory").value,
-      price: Number($("productPrice").value),
-      description: buildDescription(
-        $("productDescription").value,
-        $("productBrand").value.trim(),
-        $("productSize").value.trim(),
-        discount
-      ),
-      image_url: imageUrl,
-      active: true
-    };
-
-    const id = $("productId").value;
-    const result = id
-      ? await db.from("products").update(product).eq("id",id)
-      : await db.from("products").insert(product);
-    if(result.error) throw result.error;
-
-    $("adminStatus").textContent = id ? "Product updated successfully!" : "Product added successfully!";
-    resetForm();
-    await loadAdminProducts();
-    await loadProducts();
-  }catch(err){
-    $("adminStatus").textContent = "Error: " + (err.message || "Something went wrong");
-  }finally{
-    $("saveBtn").disabled = false;
+$("addBtn").onclick=()=>openProductForm(null);
+function openProductForm(p){
+ editingId=p?p.id:null;currentImageUrl=p?(p.image_url||""):"";selectedPhotoFile=null;
+ $("productFormWrap").innerHTML=`
+ <form class="panel-card" id="productForm">
+  <h3>${p?"Perfume Edit Karen":"Naya Perfume Add Karen"}</h3>
+  <div id="formError" class="err-box hidden"></div>
+  <div class="form-grid">
+   <div>
+    <div class="photo-picker" id="photoPicker">
+     ${currentImageUrl?`<img src="${esc(currentImageUrl)}" alt="">`:`<span class="cam">🖼</span><span>Photo lagane ke liye tap karen</span>`}
+    </div>
+    <input type="file" id="photoInput" accept="image/*" class="hidden">
+    <div style="display:flex;gap:8px;margin-top:10px">
+     <button type="button" class="icon-square" id="photoChange" style="flex:1;width:auto;font-size:11px;letter-spacing:.1em">PHOTO BADLEN</button>
+     <button type="button" class="icon-square" id="photoRemove" style="flex:1;width:auto;font-size:11px;letter-spacing:.1em">PHOTO HATAYEN</button>
+    </div>
+   </div>
+   <div>
+    <div class="field"><label>Perfume ka Naam *</label><input id="fName" required placeholder="Maslan: Oud Royale" value="${p?esc(p.name):""}"></div>
+    <div class="two-col" style="display:grid;gap:0 16px">
+     <div class="field"><label>Brand</label><input id="fBrand" placeholder="Maslan: OXYS" value="${p?esc(p.brand):""}"></div>
+     <div class="field"><label>Category</label>
+      <select id="fCategory">${["Men","Women","Unisex"].map(c=>`<option ${p&&p.category===c?"selected":""}>${c}</option>`).join("")}</select></div>
+    </div>
+    <div class="three-col" style="display:grid;gap:0 16px">
+     <div class="field"><label>Price (Rs) *</label><input id="fPrice" type="number" min="0" step="1" required placeholder="5000" value="${p?p.price:""}"></div>
+     <div class="field"><label>Discount %</label><input id="fDiscount" type="number" min="0" max="90" step="1" placeholder="20" value="${p&&p.discount?p.discount:""}"></div>
+     <div class="field"><label>Size (ml)</label><input id="fSize" placeholder="100ml" value="${p?esc(p.size):""}"></div>
+    </div>
+    <div class="price-preview" id="pricePreview"></div>
+    <div class="field"><label>Description / Notes</label><textarea id="fDesc" rows="3" placeholder="Khushboo kaisi hai, notes kya hain…">${p?esc(p.description):""}</textarea></div>
+    <div class="checks">
+     <label><input type="checkbox" id="fSignature" ${p&&p.signature?"checked":""}> Signature (sab se upar dikhayen)</label>
+     <label><input type="checkbox" id="fStock" ${!p||p.inStock?"checked":""}> In Stock hai</label>
+    </div>
+   </div>
+  </div>
+  <button class="save-btn" type="submit" id="saveBtn">✓ Save Karen — Live Kar Den</button>
+  <button class="cancel-btn" type="button" id="formCancel">Cancel</button>
+ </form>`;
+ const preview=()=>{
+  const price=Number($("fPrice").value)||0;
+  const d=Math.min(90,Math.max(0,Number($("fDiscount").value)||0));
+  const fin=Math.round(price*(100-d))/100;
+  $("pricePreview").innerHTML=price
+   ?`Customer ko price nazar aayegi: <b>${money(fin)}</b>${d>0?` (pehle ${money(price)}, ${d}% off)`:""}`
+   :"Price likhen, customer wali final price yahan nazar aayegi.";
+ };
+ preview();
+ $("fPrice").oninput=preview;$("fDiscount").oninput=preview;
+ const picker=$("photoPicker"),input=$("photoInput");
+ picker.onclick=()=>input.click();
+ $("photoChange").onclick=()=>input.click();
+ $("photoRemove").onclick=()=>{selectedPhotoFile=null;currentImageUrl="";
+  picker.innerHTML='<span class="cam">🖼</span><span>Photo lagane ke liye tap karen</span>';};
+ input.onchange=()=>{
+  const f=input.files[0];if(!f)return;
+  if(!f.type.startsWith("image/")){toast("Sirf photo wali file select karen.");return;}
+  if(f.size>5*1024*1024){toast("Photo 5 MB se chhoti honi chahiye.");return;}
+  selectedPhotoFile=f;
+  picker.innerHTML=`<img src="${URL.createObjectURL(f)}" alt="">`;
+ };
+ $("formCancel").onclick=()=>{$("productFormWrap").innerHTML="";};
+ $("productForm").onsubmit=saveProduct;
+ $("productFormWrap").scrollIntoView({behavior:"smooth"});
+}
+async function saveProduct(e){
+ e.preventDefault();
+ if(!currentUser){toast("Pehle login karen.");return;}
+ const btn=$("saveBtn"),err=$("formError");
+ err.classList.add("hidden");btn.disabled=true;btn.textContent="Save ho raha hai…";
+ try{
+  let imageUrl=currentImageUrl;
+  if(selectedPhotoFile){
+   const ext=(selectedPhotoFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+   const path=currentUser.id+"/"+Date.now()+"."+ext;
+   const {error:upErr}=await db.storage.from("product-images").upload(path,selectedPhotoFile,{upsert:false});
+   if(upErr)throw upErr;
+   imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
   }
-});
+  const discount=Math.min(90,Math.max(0,Number($("fDiscount").value)||0));
+  const product={
+   name:$("fName").value.trim(),
+   category:$("fCategory").value,
+   price:Number($("fPrice").value),
+   description:buildDescription($("fDesc").value,$("fBrand").value.trim(),$("fSize").value.trim(),discount,$("fSignature").checked,$("fStock").checked),
+   image_url:imageUrl,active:true
+  };
+  const res=editingId
+   ?await db.from("products").update(product).eq("id",editingId)
+   :await db.from("products").insert(product);
+  if(res.error)throw res.error;
+  $("productFormWrap").innerHTML="";
+  toast(product.name+" save ho gaya aur website par live hai.");
+  await loadAdminProducts();await loadProducts();
+ }catch(ex){
+  console.error(ex);
+  err.textContent=/fetch|network|failed/i.test(String(ex.message||""))?backendDownMsg():"Save nahi ho saka: "+(ex.message||"dobara try karen");
+  err.classList.remove("hidden");
+ }finally{btn.disabled=false;btn.innerHTML="✓ Save Karen — Live Kar Den";}
+}
+
+/* Settings (is device par save hoti hain) */
+function fillSettings(){
+ $("setAnnounce").value=settings.announce||"";
+ $("setHero").value=settings.hero||"";
+ $("setWhatsapp").value=settings.whatsapp||SHOP_WHATSAPP_NUMBER||"";
+ if(currentUser)$("accEmail").value=currentUser.email||"";
+}
+$("settingsForm").onsubmit=e=>{
+ e.preventDefault();
+ settings={announce:$("setAnnounce").value.trim(),
+           hero:$("setHero").value.trim()||"Scent of Luxury",
+           whatsapp:$("setWhatsapp").value.replace(/\D/g,"")};
+ localStorage.setItem("oxys-settings",JSON.stringify(settings));
+ applySettings();renderProducts();
+ $("settingsMsg").innerHTML='<div class="ok-box">Settings save ho gayin.</div>';
+ toast("Settings save ho gayin.");
+};
+$("accountForm").onsubmit=async e=>{
+ e.preventDefault();
+ const btn=$("accBtn"),msg=$("accountMsg");
+ msg.innerHTML="";btn.disabled=true;btn.textContent="Wait Karen…";
+ try{
+  const email=currentUser.email;
+  const {error:reErr}=await db.auth.signInWithPassword({email,password:$("accOld").value});
+  if(reErr)throw new Error("Purana password ghalat hai.");
+  const updates={};
+  const newEmail=$("accEmail").value.trim();
+  if(newEmail&&newEmail!==email)updates.email=newEmail;
+  if($("accNew").value)updates.password=$("accNew").value;
+  if(!Object.keys(updates).length){msg.innerHTML='<div class="err-box">Koi tabdeeli nahi likhi gayi.</div>';return;}
+  const {error}=await db.auth.updateUser(updates);
+  if(error)throw error;
+  msg.innerHTML='<div class="ok-box">Account update ho gaya.'+(updates.email?" Nayi email par confirmation mail ja sakti hai, woh confirm kar len.":"")+"</div>";
+  $("accOld").value="";$("accNew").value="";
+ }catch(ex){
+  console.error(ex);
+  msg.innerHTML=`<div class="err-box">${esc(/fetch|network|failed/i.test(String(ex.message||""))?backendDownMsg():(ex.message||"Update nahi ho saka."))}</div>`;
+ }finally{btn.disabled=false;btn.textContent="Email / Password Badlen";}
+};
 
 async function start(){
-  await loadProducts();
-  const {data} = await db.auth.getSession();
-  if(data.session) await checkAdmin(data.session.user, false);
+ loadProducts();
+ try{
+  const {data}=await db.auth.getSession();
+  if(data.session){
+   const {data:adm}=await db.from("admin_users").select("user_id").eq("user_id",data.session.user.id).maybeSingle();
+   if(adm){currentUser=data.session.user;$("adminNavText").textContent="Admin Panel";}
+  }
+ }catch(e){console.error(e);}
 }
 start();
 </script>
