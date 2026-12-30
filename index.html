@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OXYS FRAGRANCES | Luxury Perfumes</title>
 <meta name="description" content="OXYS FRAGRANCES — luxury perfumes for men and women. Discover your signature fragrance.">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#04120c;--surface:#0a1f16;--surface2:#0e2a1e;--cream:#f5f0e7;--dim:#aaa;--border:#234534;--gold:#d6b36a;--pale:#f4dfad;--on-gold:#111;--hdr:#1e4633;--menu:#2e5c40;--orange:#9a3412;--orange-t:#f0a35e;--wa:#128c4a}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -297,6 +296,7 @@ main.shop h2::after{background:linear-gradient(90deg,rgba(214,179,106,.9),transp
    <button data-category="Unisex">Unisex</button>
    <button data-category="Offers">Offers</button>
   </div>
+  <div id="netNotice" class="hidden" style="margin:24px auto 0;max-width:720px;text-align:center;padding:12px 16px;border:1px solid var(--gold);border-radius:999px;color:var(--pale);background:rgba(214,179,106,.08);font-size:14px"></div>
   <div id="products" style="margin-top:40px"><div class="state">Collection load ho rahi hai…</div></div>
  </main>
 </div>
@@ -446,7 +446,23 @@ main.shop h2::after{background:linear-gradient(90deg,rgba(214,179,106,.9),transp
 <script>
 const SUPABASE_URL = "https://jfblgejzykvsaqrkzgjc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FV-F8blxajm2oF8Orf-LgA_dhLlhSDU";
-const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let db=null, dbInitPromise=null;
+function loadScriptTimeout(src,ms){return new Promise((resolve,reject)=>{const sc=document.createElement("script");const t=setTimeout(()=>{sc.remove();reject(new Error("script timeout"));},ms);sc.onload=()=>{clearTimeout(t);resolve();};sc.onerror=()=>{clearTimeout(t);reject(new Error("script load failed"));};sc.src=src;document.head.appendChild(sc);});}
+async function ensureDb(){
+ if(db)return db;
+ if(dbInitPromise)return dbInitPromise;
+ dbInitPromise=(async()=>{
+  const cdns=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
+  for(const src of cdns){
+   try{await loadScriptTimeout(src,7000);if(window.supabase){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return db;}}catch(e){console.info("OXYS: CDN load nahi hua, dusra try kar rahe hain.");}
+  }
+  dbInitPromise=null;return null;
+ })();
+ return dbInitPromise;
+}
+function withTimeout(promise,ms){return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error("request timeout")),ms))]);}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function showNetNotice(msg){const n=document.getElementById("netNotice");if(!n)return;if(msg){n.textContent=msg;n.classList.remove("hidden");}else n.classList.add("hidden");}
 let currentCategory="All", searchText="", sortBy="featured";
 let allProducts=[], adminProducts=[], currentUser=null, editingId=null, editingActive=true, currentImageUrl="", selectedPhotoFile=null;
 let settings={announce:"",hero:"Scent of Luxury",whatsapp:null,whatsapp1:null,whatsapp2:null};
@@ -599,19 +615,27 @@ function renderProducts(){
  box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>openCheckout(b.dataset.buy,1));
 }
 let loadFailed=false, productsLoaded=false;
+try{const c=JSON.parse(localStorage.getItem("oxys-products-cache")||"[]");if(Array.isArray(c)&&c.length){allProducts=c.map(enrich);productsLoaded=true;}}catch(e){}
 async function loadProducts(){
  const box=$("products");
- if(!allProducts.length&&!loadFailed)box.innerHTML='<div class="state">Collection load ho rahi hai…</div>';
- try{
-  if(!db)throw new Error("connection unavailable");
-  const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
-  if(error)throw error;
-  allProducts=(data||[]).map(enrich);loadFailed=false;productsLoaded=true;renderProducts();
- }catch(error){
-  console.error("OXYS: products load failed.",error);
-  loadFailed=true;
-  if(!allProducts.length)renderProducts();
+ if(allProducts.length)renderProducts();
+ else if(!loadFailed)box.innerHTML='<div class="state">Collection load ho rahi hai…</div>';
+ let lastErr=null;
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   const client=await ensureDb();
+   if(!client)throw new Error("connection unavailable");
+   const {data,error}=await withTimeout(client.from("products").select("*").eq("active",true).order("created_at",{ascending:false}),12000);
+   if(error)throw error;
+   allProducts=(data||[]).map(enrich);loadFailed=false;productsLoaded=true;
+   try{localStorage.setItem("oxys-products-cache",JSON.stringify(data||[]));}catch(e){}
+   showNetNotice(navigator.onLine===false?"Internet band hai — purani collection dikhai ja rahi hai.":"");
+   renderProducts();return;
+  }catch(error){lastErr=error;console.error("OXYS: products load attempt failed.",error);if(attempt<2)await sleep(1200*(attempt+1));}
  }
+ loadFailed=true;
+ if(allProducts.length){showNetNotice("Internet slow hai — purani collection dikhai ja rahi hai. Connection theek hote hi khud refresh ho jayegi.");renderProducts();}
+ else renderProducts();
 }
 document.querySelectorAll("#filters button").forEach(btn=>btn.onclick=()=>{
  document.querySelectorAll("#filters button").forEach(b=>b.classList.remove("selected"));
@@ -833,6 +857,7 @@ $("adminNav").onclick=()=>{$("dotsMenu").classList.add("hidden");openAdmin();};
 $("adminBack").onclick=()=>{showStore();loadProducts();};
 
 async function openAdmin(){
+ await ensureDb();
  showAdmin();
  if(!db){showLogin();const e=$("loginError");e.textContent=backendDownMsg();e.classList.remove("hidden");return;}
  try{
@@ -875,6 +900,7 @@ async function checkAdmin(user){
 $("loginForm").onsubmit=async e=>{
  e.preventDefault();
  const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+ await ensureDb();
  const btn=$("loginBtn"),err=$("loginError");
  err.classList.add("hidden");btn.disabled=true;btn.textContent="Wait Karen…";
  try{
@@ -1081,19 +1107,23 @@ function fillSettings(){
 $("removeWa1").onclick=()=>{$("setWhatsapp1").value="";toast("Number 1 hata diya — Save dabayen.");};
 $("removeWa2").onclick=()=>{$("setWhatsapp2").value="";toast("Number 2 hata diya — Save dabayen.");};
 async function loadRemoteSettings(){
- if(!db){settingsLoaded=true;return;}
- try{
-  const {data,error}=await db.from("settings").select("value").eq("key","shop_settings").maybeSingle();
-  if(error)throw error;
-  if(data&&data.value){
-   const v=typeof data.value==="string"?JSON.parse(data.value):data.value;
-   settings={...settings,...v};
-   localStorage.setItem("oxys-settings",JSON.stringify(settings));
-   applySettings();renderProducts();
-   if(currentUser&&!$("panel").classList.contains("hidden"))fillSettings();
-  }
-  settingsLoaded=true;
- }catch(e){console.info("OXYS: remote settings load nahi ho sakin, maujooda settings use ho rahi hain.");settingsLoaded=false;}
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   const client=await ensureDb();
+   if(!client)throw new Error("connection unavailable");
+   const {data,error}=await withTimeout(client.from("settings").select("value").eq("key","shop_settings").maybeSingle(),12000);
+   if(error)throw error;
+   if(data&&data.value){
+    const v=typeof data.value==="string"?JSON.parse(data.value):data.value;
+    settings={...settings,...v};
+    try{localStorage.setItem("oxys-settings",JSON.stringify(settings));}catch(e){}
+    applySettings();renderProducts();
+    if(currentUser&&!$("panel").classList.contains("hidden"))fillSettings();
+   }
+   settingsLoaded=true;return;
+  }catch(e){console.info("OXYS: settings load attempt failed.");if(attempt<2)await sleep(1200*(attempt+1));}
+ }
+ settingsLoaded=false;
 }
 $("settingsForm").onsubmit=async e=>{
  e.preventDefault();
@@ -1143,9 +1173,14 @@ $("accountForm").onsubmit=async e=>{
  }finally{btn.disabled=false;btn.textContent="Email / Password Badlen";}
 };
 
+window.addEventListener("offline",()=>{showNetNotice("Internet band ho gaya hai — purani collection dikhai ja rahi hai. Connection wapas aate hi khud refresh ho jayegi.");});
+window.addEventListener("online",()=>{showNetNotice("Internet wapas aa gaya hai — collection refresh ho rahi hai…");loadRemoteSettings();loadProducts().then(()=>showNetNotice(""));});
 async function start(){
+ if(allProducts.length)renderProducts();
+ if(navigator.onLine===false)showNetNotice("Internet band hai — purani collection dikhai ja rahi hai.");
  loadRemoteSettings();
  loadProducts();
+ await ensureDb();
  if(!db)return;
  try{
   const {data}=await db.auth.getSession();
