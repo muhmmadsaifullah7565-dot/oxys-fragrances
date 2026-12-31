@@ -408,9 +408,61 @@ main.shop h2::after{background:linear-gradient(90deg,rgba(214,179,106,.9),transp
 @media(max-width:520px){.card-body{padding:15px 14px 16px}.card h3{font-size:18px}.card .price{font-size:20px}.grid{gap:22px 12px}}
 @media(prefers-reduced-motion:reduce){.fall-layer{display:none}.card:hover .drag3d-face img{transform:none}}
 </style>
+
+<style>
+/* === Legendary luxury (Amouage/Roja/Creed/Clive Christian/Dior study inspired) === */
+:root{--bg:#030806;--surface:#08150f;--surface2:#0c1d15;--gold:#c9a45c;--pale:#f2e3bb;--cream:#f7f1e3;--border:#2a4436;--hdr:#244434;--menu:#315741}
+body{background:radial-gradient(ellipse 65% 42% at 12% 0%,rgba(18,92,62,.22),transparent 60%),radial-gradient(ellipse 55% 38% at 90% 8%,rgba(201,164,92,.16),transparent 62%),radial-gradient(ellipse 60% 40% at 50% 112%,rgba(157,23,77,.13),transparent 65%),#030806;background-attachment:fixed}
+header{background:rgba(3,10,7,.82);border-bottom:1px solid rgba(201,164,92,.32);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.wordmark{letter-spacing:.18em}
+.announce{letter-spacing:.36em}
+/* Legendary splash */
+#splash{background:radial-gradient(circle at 50% 42%,rgba(201,164,92,.28),transparent 34%),radial-gradient(ellipse 75% 60% at 50% 42%,rgba(16,92,62,.34),transparent 65%),radial-gradient(ellipse 55% 45% at 82% 78%,rgba(190,24,93,.18),transparent 62%),#010403;overflow:hidden;transition:opacity .7s cubic-bezier(.7,0,.2,1),visibility .7s,transform .7s}
+#splash.done{transform:scale(1.06)}
+#splash .splash-logo{width:min(52vw,220px);height:min(52vw,220px);border:1px solid rgba(242,227,187,.9);box-shadow:0 0 0 8px rgba(201,164,92,.08),0 0 80px rgba(201,164,92,.75),0 0 150px rgba(16,185,129,.5);animation:legendLogo 2.1s cubic-bezier(.16,1.3,.3,1) both;z-index:2}
+#splash .splash-name{z-index:2;animation:legendName 1.6s .35s cubic-bezier(.2,.9,.25,1) both}
+#splash .splash-sub{z-index:2;animation:legendName 1.4s .65s ease both}
+.splash-ring{position:absolute;left:50%;top:42%;width:min(78vw,430px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(242,227,187,.55);transform:translate(-50%,-50%) scale(.35);animation:ringBurst 1.9s cubic-bezier(.2,.8,.25,1) both;pointer-events:none}
+.splash-ring.r2{animation-delay:.35s;border-color:rgba(244,114,182,.45)}
+.splash-sweep{position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 38%,rgba(255,240,200,.28) 50%,transparent 62%);transform:translateX(-70%);animation:goldSweep 1.8s .25s cubic-bezier(.6,0,.2,1) both;pointer-events:none}
+#splash .spark{z-index:1;animation:sparkBurst 2s ease-out both}
+@keyframes legendLogo{0%{opacity:0;transform:scale(.3) rotate(-8deg);filter:blur(14px) brightness(2)}45%{opacity:1;transform:scale(1.12) rotate(2deg);filter:blur(0) brightness(1.35)}70%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
+@keyframes legendName{0%{opacity:0;transform:translateY(34px) scale(.92);letter-spacing:.8em;filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes ringBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+@keyframes goldSweep{to{transform:translateX(70%)}}
+@keyframes sparkBurst{0%{opacity:0;transform:translateY(40px) scale(.4) rotate(0)}35%{opacity:1}100%{opacity:.25;transform:translateY(-70px) scale(1.5) rotate(160deg)}}
+/* Dramatic worlds */
+.hero{height:280svh}
+.world-oud{background:radial-gradient(ellipse 68% 52% at 50% 34%,rgba(20,140,90,.42),transparent 62%),radial-gradient(ellipse 52% 44% at 50% 28%,rgba(201,164,92,.42),transparent 65%),radial-gradient(circle at 12% 82%,rgba(240,120,40,.32),transparent 36%),radial-gradient(circle at 88% 70%,rgba(190,24,93,.20),transparent 38%),linear-gradient(180deg,#07271b,#010604 84%)}
+.world-citrus{background:radial-gradient(ellipse 76% 56% at 50% 28%,rgba(190,242,100,.42),transparent 62%),radial-gradient(ellipse 58% 48% at 18% 72%,rgba(250,204,21,.4),transparent 60%),radial-gradient(ellipse 58% 50% at 84% 64%,rgba(34,197,94,.42),transparent 62%),linear-gradient(180deg,#173d22,#031009 84%)}
+.world-rose{background:radial-gradient(ellipse 74% 56% at 50% 30%,rgba(244,114,182,.4),transparent 62%),radial-gradient(ellipse 58% 48% at 14% 76%,rgba(190,24,93,.44),transparent 62%),radial-gradient(ellipse 56% 46% at 86% 66%,rgba(201,164,92,.38),transparent 62%),linear-gradient(180deg,#360e24,#0d0410 84%)}
+.mood-word{font-size:clamp(68px,17vw,175px);-webkit-text-stroke-width:1.5px;animation:moodFloat 5s ease-in-out infinite}
+@keyframes moodFloat{0%,100%{margin-top:0}50%{margin-top:-12px}}
+.hero h1{animation:headingReveal 1.2s .15s cubic-bezier(.2,.9,.25,1) both}
+@keyframes headingReveal{from{opacity:0;transform:translateY(36px) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:drop-shadow(0 0 22px rgba(201,164,92,.4))}}
+#bottleStage{filter:drop-shadow(0 34px 44px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(244,114,182,.28));animation:bottleReveal 1.4s cubic-bezier(.16,1.25,.3,1) both}
+@keyframes bottleReveal{from{opacity:0;transform:translateY(70px) scale(.82)}to{opacity:1;transform:none}}
+/* 3D everywhere */
+main.shop{perspective:1200px}
+.card{transform-style:preserve-3d;will-change:transform}
+.card.reveal{transform:translateY(44px) rotateX(9deg) scale(.97)}
+.card.reveal.in-view{transform:none;transition:opacity .85s ease var(--rd,0s),transform .85s cubic-bezier(.16,1.15,.3,1) var(--rd,0s),border-color .25s,box-shadow .25s}
+.card.reveal.in-view:hover{transform:translateY(-10px) rotateX(2.5deg) rotateY(-2deg) scale(1.02)}
+.btn-gold,.btn-outline,.add-bag,.buy-now,.filters button{position:relative;overflow:hidden;transform-style:preserve-3d}
+.btn-gold::after,.btn-outline::after,.add-bag::after,.filters button::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.5) 50%,transparent 68%);transform:translateX(-140%);transition:transform .75s ease;pointer-events:none}
+.btn-gold:hover::after,.btn-outline:hover::after,.add-bag:hover::after,.filters button:hover::after{transform:translateX(140%)}
+.btn-gold:active,.add-bag:active,.filters button:active{transform:scale(.96)}
+.modal{animation:modal3d .55s cubic-bezier(.16,1.25,.3,1) both;transform-origin:50% 70%}
+@keyframes modal3d{from{opacity:0;transform:translate(-50%,-42%) rotateX(12deg) scale(.9)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media(max-width:639px){@keyframes modal3d{from{opacity:0;transform:translateY(70px) rotateX(10deg) scale(.94)}to{opacity:1;transform:none}}}
+.drawer{animation:drawer3d .5s cubic-bezier(.2,.9,.25,1) both}
+@keyframes drawer3d{from{opacity:0;transform:translateX(70px) rotateY(-7deg)}to{opacity:1;transform:none}}
+footer,.empty-card,.login-card,.panel-card{box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 46px rgba(201,164,92,.14)}
+@media(prefers-reduced-motion:reduce){#splash{display:none}.mood-word,#bottleStage,.hero h1,.modal,.drawer{animation:none}.hero{height:auto}}
+</style>
 </head>
 <body>
-<div id="splash" role="button" aria-label="Skip intro"><img class="splash-logo" id="splashLogo" alt="OXYS FRAGRANCES logo"><div class="splash-name">OXYS FRAGRANCES</div><div class="splash-sub">Scent of Luxury</div></div>
+<div id="splash" role="button" aria-label="Skip intro"><div class="splash-sweep"></div><div class="splash-ring"></div><div class="splash-ring r2"></div><img class="splash-logo" id="splashLogo" alt="OXYS FRAGRANCES logo"><div class="splash-name">OXYS FRAGRANCES</div><div class="splash-sub">Scent of Luxury</div></div>
 <div id="announce" class="announce hidden"></div>
 <header>
  <div class="hdr-in">
@@ -452,7 +504,7 @@ main.shop h2::after{background:linear-gradient(90deg,rgba(214,179,106,.9),transp
   </svg>
   <div class="hero-shade"></div>
   <div class="hero-in">
-   <div id="bottleStage" aria-label="3D perfume bottle, drag karke ghumayen"><div id="logoHero"></div><div class="bottle-hint">👆 Drag karke bottle ghumayen</div></div>
+   <div id="bottleStage" aria-label="3D perfume bottle"><div id="logoHero"></div></div>
    <h1 id="heroHeadline">Scent of Luxury</h1>
    <div class="hero-rule" aria-hidden="true"><span>◆</span></div>
    <p>Discover Your Signature Fragrance</p>
@@ -902,7 +954,7 @@ function openProduct(id){
   <div class="modal-grid">
    <div class="modal-img ${p.category==="Women"?"cat-women":p.category==="Unisex"?"cat-unisex":"cat-men"}">
     ${p.discount>0?`<span class="badge-off" style="top:16px;left:16px">-${p.discount}% OFF</span>`:""}
-    ${p.image_url?photoHTML(p)+`<span class="fall-layer" data-fall-burst aria-hidden="true"></span><span class="fall-layer continue" data-fall-continue aria-hidden="true"></span><span class="drag-hint">👆 Drag karke ghumayen</span>`:`<div class="no-photo" style="height:100%;min-height:380px">${logoSVG(80)}<span>OXYS</span></div>`}
+    ${p.image_url?photoHTML(p)+`<span class="fall-layer" data-fall-burst aria-hidden="true"></span><span class="fall-layer continue" data-fall-continue aria-hidden="true"></span>`:`<div class="no-photo" style="height:100%;min-height:380px">${logoSVG(80)}<span>OXYS</span></div>`}
    </div>
    <div class="modal-body">
     <div class="meta">${esc(metaLine(p))}</div>
@@ -1443,11 +1495,11 @@ function initSplash(){
  const sp=$("splash");if(!sp)return;
  const img=$("splashLogo");if(img)img.src=LOGO_SRC;
  if(reducedMotion){sp.remove();return;}
- for(let i=0;i<26;i++){const k=document.createElement("span");k.className="spark";k.textContent="✦";
+ for(let i=0;i<(window.innerWidth<640?42:70);i++){const k=document.createElement("span");k.className="spark";k.textContent="✦";
   k.style.left=(4+Math.random()*92)+"%";k.style.top=(4+Math.random()*88)+"%";
   k.style.fontSize=(8+Math.random()*15)+"px";k.style.animationDelay=(Math.random()*1.4)+"s";sp.appendChild(k);}
  let gone=false;const hide=()=>{if(gone)return;gone=true;sp.classList.add("done");setTimeout(()=>sp.remove(),650);};
- sp.addEventListener("pointerdown",hide);setTimeout(hide,1750);
+ sp.addEventListener("pointerdown",hide);setTimeout(hide,2300);
 }
 function flyToBag(sourceEl,p){
  try{
@@ -1683,7 +1735,7 @@ function initMoodParticles(hero){
  const canvas=$("moodParticles");if(!canvas||reducedMotion)return;
  const ctx=canvas.getContext("2d");if(!ctx)return;
  const mobile=window.innerWidth<640;
- const COUNT=mobile?38:72;
+ const COUNT=mobile?64:110;
  const parts=[];
  for(let i=0;i<COUNT;i++)parts.push({
   x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,
