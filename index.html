@@ -465,11 +465,23 @@ main.shop{perspective:1200px}
 .drawer{animation:drawer3d .5s cubic-bezier(.2,.9,.25,1) both}
 @keyframes drawer3d{from{opacity:0;transform:translateX(70px) rotateY(-7deg)}to{opacity:1;transform:none}}
 footer,.empty-card,.login-card,.panel-card{box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 46px rgba(201,164,92,.14)}
+/* Reactive luxury light (research: mouse-reactive glow + dual parallax) */
+#scrollProgress{position:fixed;top:0;left:0;right:0;height:3px;z-index:90;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#b98f3e,#fff3cf,#f472b6,#c9a45c);box-shadow:0 0 14px rgba(201,164,92,.85);pointer-events:none}
+.hero{--px:0;--py:0;--gx:50%;--gy:38%}
+#heroGlow{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.85;background:radial-gradient(circle 340px at var(--gx) var(--gy),rgba(255,243,207,.20),rgba(244,114,182,.10) 38%,transparent 68%);mix-blend-mode:screen;transition:opacity .4s ease}
+.hero[data-mood="1"] #heroGlow{background:radial-gradient(circle 340px at var(--gx) var(--gy),rgba(217,249,157,.20),rgba(250,204,21,.10) 38%,transparent 68%)}
+.hero[data-mood="2"] #heroGlow{background:radial-gradient(circle 340px at var(--gx) var(--gy),rgba(251,207,232,.22),rgba(244,114,182,.12) 38%,transparent 68%)}
+.mood-word{transition:opacity .45s ease;transform:translate(calc(-50% + var(--px)*-22px),calc(-50% + var(--py)*-12px))}
+.mood-word.swap{transform:translate(calc(-50% + var(--px)*-22px),calc(-46% + var(--py)*-12px)) scale(.97)}
+.hero .hero-bottles{transform:translate(calc(var(--px)*10px),calc(var(--py)*6px))}
+@media(max-width:639px){#heroGlow{opacity:.65;background:radial-gradient(circle 230px at var(--gx) var(--gy),rgba(255,243,207,.18),rgba(244,114,182,.09) 40%,transparent 68%)}}
+@media(prefers-reduced-motion:reduce){#heroGlow,#scrollProgress{display:none}.mood-word,.hero .hero-bottles{transform:none}.mood-word{transform:translate(-50%,-50%)}}
 @media(prefers-reduced-motion:reduce){#splash{display:none}.mood-word,#bottleStage,.hero h1,.modal,.drawer{animation:none}.hero{height:auto}}
 </style>
 </head>
 <body>
 <div id="splash" role="button" aria-label="Skip intro"><div class="splash-sweep"></div><div class="splash-ring"></div><div class="splash-ring r2"></div><img class="splash-logo" id="splashLogo" alt="OXYS FRAGRANCES logo"><div class="splash-name">OXYS FRAGRANCES</div><div class="splash-sub">Scent of Luxury</div></div>
+<div id="scrollProgress" aria-hidden="true"></div>
 <div id="announce" class="announce hidden"></div>
 <header>
  <div class="hdr-in">
@@ -497,6 +509,7 @@ footer,.empty-card,.login-card,.panel-card{box-shadow:0 30px 80px rgba(0,0,0,.6)
   <div class="world-layer world-citrus" data-world="1"></div>
   <div class="world-layer world-rose" data-world="2"></div>
   <canvas id="moodParticles" aria-hidden="true"></canvas>
+  <div id="heroGlow" aria-hidden="true"></div>
   <div class="mood-word" id="moodWord" aria-hidden="true">Royal Oud</div>
   <div class="hero-bg"></div>
   <svg class="hero-bottles" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -1677,7 +1690,7 @@ async function initBottle(){
   const endDrag=()=>{dragging=false;lastMove=performance.now();};
   stage.addEventListener("pointerup",endDrag);stage.addEventListener("pointercancel",endDrag);
   if(window.IntersectionObserver)new IntersectionObserver(en=>{visible=en[0].isIntersecting;}).observe(stage);
-  let t=0,firstFrame=true;
+  let t=0,firstFrame=true,lightX=0,lightY=0;
   (function loop(){
    requestAnimationFrame(loop);
    if(!visible||document.hidden)return;
@@ -1690,6 +1703,10 @@ async function initBottle(){
    scrollSpin+=(((window.__oxysScrollSpin||0))-scrollSpin)*.07;
    const moodIdx=Math.max(0,Math.min(2,window.__oxysMood||0));
    rim.color.lerp(moodRim[moodIdx],.045);goldGlow.color.lerp(moodGlow[moodIdx],.045);
+   const ptr=window.__oxysPointer||{x:0,y:0};lightX+=(ptr.x-lightX)*.055;lightY+=(ptr.y-lightY)*.055;
+   key.position.set(4+lightX*5,6-lightY*3.4,5);rim.position.set(-4+lightX*3.2,2-lightY*2,-3);
+   goldGlow.position.set(3.5-lightX*4,.5-lightY*2.4,3.5);goldGlow.intensity=14+Math.abs(lightX)*9;
+   camera.position.x=lightX*.34;camera.position.y=1.15-lightY*.2;camera.lookAt(0,.55,0);
    particles.material.color.lerp(moodGlow[moodIdx],.045);
    bottle.rotation.y=rotY+scrollSpin;bottle.rotation.x=rotX;
    bottle.position.y=.02+Math.sin(t*1.5)*.055;
@@ -1790,7 +1807,37 @@ function initMoodParticles(hero){
  }
  requestAnimationFrame(frame);
 }
-initSplash();initBottle();initHeroWorlds();
+
+/* Reactive light + gold scroll progress: glow cursor/ungli ke saath, mood word ulta parallax */
+function initReactiveLight(){
+ const bar=$("scrollProgress"),hero=$("heroWorlds");
+ let ticking=false;
+ function progress(){
+  ticking=false;if(!bar)return;
+  const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  bar.style.transform="scaleX("+Math.max(0,Math.min(1,window.scrollY/max)).toFixed(4)+")";
+ }
+ window.addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(progress);}},{passive:true});
+ window.addEventListener("resize",progress);progress();
+ if(!hero||reducedMotion)return;
+ let raf=0,tx=0,ty=0,cx=0,cy=0;
+ function frame(){
+  raf=0;cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;
+  hero.style.setProperty("--px",cx.toFixed(3));hero.style.setProperty("--py",cy.toFixed(3));
+  hero.style.setProperty("--gx",((cx*.5+.5)*100).toFixed(1)+"%");
+  hero.style.setProperty("--gy",((cy*.5+.5)*100).toFixed(1)+"%");
+  window.__oxysPointer={x:cx,y:cy};
+  if(Math.abs(tx-cx)>.002||Math.abs(ty-cy)>.002)raf=requestAnimationFrame(frame);
+ }
+ hero.addEventListener("pointermove",e=>{
+  const r=hero.getBoundingClientRect();
+  tx=Math.max(-1,Math.min(1,((e.clientX-r.left)/Math.max(1,r.width))*2-1));
+  ty=Math.max(-1,Math.min(1,((e.clientY-r.top)/Math.max(1,Math.min(r.height,window.innerHeight)))*2-1));
+  if(!raf)raf=requestAnimationFrame(frame);
+ },{passive:true});
+ hero.addEventListener("pointerleave",()=>{tx=0;ty=0;if(!raf)raf=requestAnimationFrame(frame);},{passive:true});
+}
+initSplash();initBottle();initHeroWorlds();initReactiveLight();
 
 start();
 </script>
