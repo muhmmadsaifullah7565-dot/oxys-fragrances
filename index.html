@@ -7,7 +7,11 @@
 <meta name="description" content="OXYS FRAGRANCES — luxury perfumes for men and women. Discover your signature fragrance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{color-scheme:dark;--bg:#04120c;--surface:#0a1f16;--surface2:#0e2a1e;--cream:#f5f0e7;--dim:#aaa;--border:#234534;--gold:#c9a45c;--gold-deep:#b98f3e;--gold-light:#fff3cf;--pale:#f4dfad;--on-gold:#111;--hdr:#1e4633;--menu:#2e5c40;--orange:#9a3412;--orange-t:#f0a35e;--wa:#128c4a}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -1532,15 +1536,19 @@ function flyToBag(sourceEl,p){
  }catch(e){console.info("OXYS fly animation skip",e);}
 }
 async function initBottle(){
- const stage=$("bottleStage");if(!stage)return;
- let loaded=false;
- for(const src of ["https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js","https://unpkg.com/three@0.160.0/build/three.min.js"]){
-  try{await loadScriptTimeout(src,8000);if(window.THREE){loaded=true;break;}}catch(e){console.info("OXYS 3D CDN try next");}
+ const stage=$("bottleStage");if(!stage||stage.dataset.bottleInit)return;stage.dataset.bottleInit="1";
+ const cdns=["https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js","https://unpkg.com/three@0.160.0/build/three.min.js"];
+ /* dono CDN parallel race: jo pehle aaye wahi use ho, sequential 8+8s wait nahi */
+ for(let attempt=0;attempt<2&&!window.THREE;attempt++){
+  try{await Promise.any(cdns.map(src=>loadScriptTimeout(src,10000)));}catch(e){console.info("OXYS 3D CDN retry");}
+  if(!window.THREE&&attempt===0)await sleep(1200);
  }
- if(!loaded||!window.THREE)return; /* fallback: logo image rehta hai */
+ if(!window.THREE){delete stage.dataset.bottleInit;return;} /* fallback: logo sirf asal fail par */
  try{
   const THREE=window.THREE;
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  let renderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}
+  catch(e){renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:"low-power"});}
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   stage.insertBefore(renderer.domElement,stage.firstChild);
   const scene=new THREE.Scene();
@@ -1669,8 +1677,7 @@ async function initBottle(){
   const endDrag=()=>{dragging=false;lastMove=performance.now();};
   stage.addEventListener("pointerup",endDrag);stage.addEventListener("pointercancel",endDrag);
   if(window.IntersectionObserver)new IntersectionObserver(en=>{visible=en[0].isIntersecting;}).observe(stage);
-  stage.classList.add("ready");
-  let t=0;
+  let t=0,firstFrame=true;
   (function loop(){
    requestAnimationFrame(loop);
    if(!visible||document.hidden)return;
@@ -1688,8 +1695,9 @@ async function initBottle(){
    bottle.position.y=.02+Math.sin(t*1.5)*.055;
    particles.rotation.y=t*.07;particles.position.y=Math.sin(t*.8)*.08;
    renderer.render(scene,camera);
+   if(firstFrame){firstFrame=false;stage.classList.add("ready");} /* logo tab hi hate jab bottle asal render ho */
   })();
- }catch(e){console.info("OXYS 3D bottle fallback logo",e);stage.classList.remove("ready");}
+ }catch(e){console.info("OXYS 3D bottle fallback logo",e);stage.classList.remove("ready");delete stage.dataset.bottleInit;}
 }
 
 /* ---------- Scroll-synced hero worlds + mood particles ---------- */
