@@ -1581,7 +1581,7 @@ async function initBottle(){
   /* gold textured collar */
   function collarTexture(){
    const cv=document.createElement("canvas");cv.width=256;cv.height=128;const x=cv.getContext("2d");
-   x.fillStyle="#b8860b";x.fillRect(0,0,256,128);x.strokeStyle="var(--gold-light)";x.lineWidth=3;
+   x.fillStyle="#b8860b";x.fillRect(0,0,256,128);x.strokeStyle="#fff3cf";x.lineWidth=3;
    for(let i=-4;i<12;i++){x.beginPath();x.moveTo(i*32,128);x.lineTo(i*32+64,0);x.stroke();
     x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32+64,128);x.stroke();}
    const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;t.repeat.x=3;return t;
@@ -1603,14 +1603,14 @@ async function initBottle(){
   function labelTexture(){
    const cv=document.createElement("canvas");cv.width=640;cv.height=560;const x=cv.getContext("2d");
    x.clearRect(0,0,640,560);x.textAlign="center";
-   x.fillStyle="var(--gold)";x.strokeStyle="var(--gold-light)";x.lineWidth=4;
+   x.fillStyle="#c9a45c";x.strokeStyle="#fff3cf";x.lineWidth=4;
    x.beginPath();x.moveTo(245,150);x.lineTo(270,82);x.lineTo(305,128);x.lineTo(320,66);
    x.lineTo(338,128);x.lineTo(372,82);x.lineTo(397,150);x.closePath();x.fill();x.stroke();
    x.fillRect(245,158,152,16);
    [262,320,380].forEach(cx=>{x.beginPath();x.arc(cx,72,11,0,7);x.fill();});
-   const g=x.createLinearGradient(0,190,0,390);g.addColorStop(0,"var(--gold-light)");g.addColorStop(.5,"var(--gold)");g.addColorStop(1,"var(--gold-light)");
+   const g=x.createLinearGradient(0,190,0,390);g.addColorStop(0,"#fff3cf");g.addColorStop(.5,"#c9a45c");g.addColorStop(1,"#fff3cf");
    x.fillStyle=g;x.font="bold 132px Georgia";x.fillText("OXYS",320,340);
-   x.font="44px Georgia";x.fillStyle="var(--gold-light)";x.fillText("F R A G R A N C E",320,420);
+   x.font="44px Georgia";x.fillStyle="#fff3cf";x.fillText("F R A G R A N C E",320,420);
    x.fillRect(170,452,120,3);x.fillRect(350,452,120,3);
    x.save();x.translate(320,454);x.rotate(Math.PI/4);x.fillRect(-9,-9,18,18);x.restore();
    const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t;
