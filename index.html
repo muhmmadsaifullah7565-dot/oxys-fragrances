@@ -284,6 +284,78 @@ main.shop h2::after{background:linear-gradient(90deg,rgba(214,179,106,.9),transp
 .drag3d-glare{position:absolute;inset:-10% -60%;background:linear-gradient(105deg,transparent 38%,rgba(255,244,214,.34) 50%,transparent 62%);pointer-events:none;will-change:transform}
 .drag-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;z-index:6;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#e9d9ae;background:rgba(4,18,12,.62);border:1px solid rgba(214,179,106,.5);border-radius:999px;padding:7px 14px;backdrop-filter:blur(6px);pointer-events:none;animation:hintPulse 2.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){#splash{display:none}.bottle-hint,.drag-hint{animation:none}}
+
+/* === Scroll-synced hero worlds (TikTok study inspired, OXYS style) === */
+.hero{height:240svh;overflow:visible}
+.hero-sticky{position:sticky;top:68px;height:calc(100svh - 68px);min-height:560px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.world-layer{position:absolute;inset:0;opacity:0;pointer-events:none;will-change:opacity}
+.world-oud{opacity:1;background:
+ radial-gradient(ellipse 62% 48% at 50% 36%,rgba(16,185,129,.30),transparent 62%),
+ radial-gradient(ellipse 50% 42% at 50% 30%,rgba(214,179,106,.28),transparent 65%),
+ radial-gradient(circle at 16% 78%,rgba(240,163,94,.20),transparent 34%),
+ radial-gradient(circle at 84% 72%,rgba(16,185,129,.18),transparent 36%),
+ linear-gradient(180deg,#06231a,#020a06 82%)}
+.world-citrus{background:
+ radial-gradient(ellipse 70% 52% at 50% 30%,rgba(190,242,100,.30),transparent 62%),
+ radial-gradient(ellipse 55% 45% at 22% 70%,rgba(250,204,21,.28),transparent 60%),
+ radial-gradient(ellipse 55% 48% at 82% 66%,rgba(34,197,94,.30),transparent 62%),
+ radial-gradient(circle at 72% 18%,rgba(254,240,138,.24),transparent 30%),
+ linear-gradient(180deg,#12351f,#04120c 84%)}
+.world-rose{background:
+ radial-gradient(ellipse 68% 52% at 50% 32%,rgba(244,114,182,.26),transparent 62%),
+ radial-gradient(ellipse 55% 46% at 18% 74%,rgba(190,24,93,.30),transparent 62%),
+ radial-gradient(ellipse 52% 44% at 84% 68%,rgba(214,179,106,.26),transparent 62%),
+ radial-gradient(circle at 78% 16%,rgba(251,207,232,.18),transparent 30%),
+ linear-gradient(180deg,#2b0d1c,#0d0510 84%)}
+#moodParticles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.mood-word{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:1;font-family:Georgia,"Playfair Display",serif;font-style:italic;font-size:clamp(58px,15vw,150px);letter-spacing:.04em;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(244,223,173,.34);text-shadow:0 0 46px rgba(214,179,106,.20);pointer-events:none;transition:opacity .45s ease,transform .45s ease}
+.hero[data-mood="1"] .mood-word{-webkit-text-stroke-color:rgba(217,249,157,.42);text-shadow:0 0 46px rgba(163,230,53,.25)}
+.hero[data-mood="2"] .mood-word{-webkit-text-stroke-color:rgba(251,207,232,.42);text-shadow:0 0 46px rgba(244,114,182,.28)}
+.mood-word.swap{opacity:0;transform:translate(-50%,-46%) scale(.97)}
+.hero .hero-bg{opacity:.16}.hero .hero-bottles{opacity:.32}.hero .hero-shade{background:radial-gradient(ellipse at center,rgba(4,18,12,.10),rgba(4,18,12,.72) 78%)}
+.hero-in{z-index:3;width:100%;padding-top:18px;padding-bottom:18px}
+.hero #bottleStage{height:min(42svh,350px)}
+.mood-caption{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;color:#e9d9ae}
+.mood-counter{font-size:11px;letter-spacing:.30em;color:var(--gold)}
+.mood-tagline{font-family:Georgia,serif;font-style:italic;font-size:16px;letter-spacing:.04em;text-transform:none;color:#f5ead2;text-shadow:0 2px 14px rgba(0,0,0,.75);transition:opacity .35s ease}
+.mood-tagline.swap{opacity:0}
+.mood-dots{display:flex;gap:7px}
+.mood-dots i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(244,223,173,.75);display:block;transition:background .3s,box-shadow .3s}
+.mood-dots i.on{background:var(--gold);box-shadow:0 0 12px rgba(214,179,106,.9)}
+.scroll-cue{margin-top:14px;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:rgba(233,217,174,.78);animation:hintPulse 2.2s ease-in-out infinite}
+.hero .hero-btns{margin-top:20px}
+@media(max-width:640px){
+ .hero-sticky{min-height:600px}
+ .hero #bottleStage{height:min(38svh,315px)}
+ .hero h1{margin-top:12px}
+ .hero p{margin-top:12px}
+ .mood-caption{gap:10px;margin-top:12px}
+ .mood-tagline{font-size:14px}
+ .scroll-cue{display:none}
+}
+/* Collection reveal + category tints */
+.card.reveal{opacity:0;transform:translateY(28px) scale(.985)}
+.card.reveal.in-view{opacity:1;transform:translateY(0) scale(1);transition:opacity .7s ease var(--rd,0s),transform .7s cubic-bezier(.2,.8,.25,1) var(--rd,0s),border-color .25s,box-shadow .25s}
+.card.reveal.in-view:hover{transform:translateY(-7px) scale(1.015);transition-delay:0s}
+.card.cat-men{background:linear-gradient(165deg,rgba(20,83,45,.92),rgba(6,24,16,.97) 55%,rgba(38,28,8,.92))}
+.card.cat-women{background:linear-gradient(165deg,rgba(88,28,55,.92),rgba(28,8,20,.97) 55%,rgba(48,30,10,.92));border-color:rgba(244,180,200,.55)}
+.card.cat-women:hover{border-color:rgba(251,207,232,.95);box-shadow:inset 0 0 0 1px rgba(251,207,232,.22),0 24px 50px rgba(0,0,0,.6),0 0 34px rgba(244,114,182,.30),0 0 26px rgba(214,179,106,.22)}
+.card.cat-unisex{background:linear-gradient(165deg,rgba(92,58,16,.92),rgba(28,18,5,.97) 55%,rgba(10,36,24,.92));border-color:rgba(240,190,110,.62)}
+.card.cat-unisex:hover{border-color:rgba(254,215,170,.95);box-shadow:inset 0 0 0 1px rgba(254,215,170,.22),0 24px 50px rgba(0,0,0,.6),0 0 34px rgba(245,158,11,.30),0 0 26px rgba(214,179,106,.22)}
+/* Product modal polish */
+.modal{border:1px solid rgba(214,179,106,.55);border-radius:18px;background:linear-gradient(160deg,#0b2418,#030b07 58%,#171006);overflow-y:auto;overflow-x:hidden}
+.modal-body{padding:34px 28px}
+.modal-body h3{font-family:Georgia,"Playfair Display",serif;font-size:clamp(34px,6vw,48px);line-height:1.12;letter-spacing:.03em;background:linear-gradient(180deg,#fff3cf,#f4dfad 38%,#d6b36a 68%,#b98f3e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 16px rgba(214,179,106,.28))}
+.modal-body .price-row .price{font-family:Georgia,serif;font-size:38px!important;color:var(--pale);text-shadow:0 0 22px rgba(214,179,106,.35)}
+.modal-body .price-row .old{font-size:17px}
+.size-row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.size-pill{border:1px solid rgba(214,179,106,.65);color:#ffe9b8;background:rgba(214,179,106,.10);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;box-shadow:inset 0 0 14px rgba(214,179,106,.10)}
+@media(prefers-reduced-motion:reduce){
+ .hero{height:auto}
+ .hero-sticky{position:relative;height:auto;min-height:0}
+ #moodParticles,.scroll-cue{display:none}
+ .card.reveal{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
@@ -309,7 +381,13 @@ main.shop h2::after{background:linear-gradient(90deg,rgba(214,179,106,.9),transp
 </header>
 
 <div id="store">
- <section class="hero">
+ <section class="hero" id="heroWorlds" data-mood="0">
+  <div class="hero-sticky">
+  <div class="world-layer world-oud" data-world="0"></div>
+  <div class="world-layer world-citrus" data-world="1"></div>
+  <div class="world-layer world-rose" data-world="2"></div>
+  <canvas id="moodParticles" aria-hidden="true"></canvas>
+  <div class="mood-word" id="moodWord" aria-hidden="true">Royal Oud</div>
   <div class="hero-bg"></div>
   <svg class="hero-bottles" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
    <defs><linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a83e"/><stop offset=".55" stop-color="#9a5a12"/><stop offset="1" stop-color="#4a2a05"/></linearGradient>
@@ -327,10 +405,13 @@ main.shop h2::after{background:linear-gradient(90deg,rgba(214,179,106,.9),transp
    <h1 id="heroHeadline">Scent of Luxury</h1>
    <div class="hero-rule" aria-hidden="true"><span>◆</span></div>
    <p>Discover Your Signature Fragrance</p>
+   <div class="mood-caption" aria-live="polite"><span class="mood-counter" id="moodCounter">01 / 03</span><span class="mood-tagline" id="moodTagline">Dark oud, gold aur embers</span><span class="mood-dots" id="moodDots"><i class="on"></i><i></i><i></i></span></div>
+   <div class="scroll-cue">Scroll karen — duniya badlegi ↓</div>
    <div class="hero-btns">
     <a href="#collection"><button class="btn-gold">Our Collection</button></a>
     <button class="btn-outline hidden" id="offersBtn">Offers</button>
    </div>
+  </div>
   </div>
  </section>
 
@@ -646,7 +727,8 @@ function attachDrag3D(scope){
  });
 }
 function cardHTML(p){
- return `<article class="card"><span class="vip-ribbon">✦ VIP ✦</span>
+ const catClass=p.category==="Women"?"cat-women":p.category==="Unisex"?"cat-unisex":"cat-men";
+ return `<article class="card reveal ${catClass}"><span class="vip-ribbon">✦ VIP ✦</span>
   <button class="card-img" data-open="${esc(p.id)}" aria-label="${esc(p.name)}">
    ${p.discount>0?`<span class="badge-off">-${p.discount}%</span>`:""}
    ${p.signature?`<span class="badge-sig">Signature</span>`:""}
@@ -697,9 +779,17 @@ function renderProducts(){
  }
  box.innerHTML=`<div class="grid">${list.map(cardHTML).join("")}</div>`;
  box.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProduct(b.dataset.open));
- attachDrag3D(box);
+ attachDrag3D(box);observeReveals(box);
  box.querySelectorAll("[data-bag]").forEach(b=>b.onclick=()=>addToBag(b.dataset.bag,1,b));
  box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>openCheckout(b.dataset.buy,1));
+}
+const revealObserver=(!window.matchMedia||!window.matchMedia("(prefers-reduced-motion: reduce)").matches)&&window.IntersectionObserver?
+ new IntersectionObserver(entries=>{entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in-view");revealObserver.unobserve(en.target);}});},{threshold:.12,rootMargin:"0px 0px -6% 0px"}):null;
+function observeReveals(scope){
+ (scope||document).querySelectorAll(".card.reveal:not(.in-view)").forEach((card,i)=>{
+  card.style.setProperty("--rd",((i%4)*.08)+"s");
+  if(revealObserver)revealObserver.observe(card);else card.classList.add("in-view");
+ });
 }
 let loadFailed=false, productsLoaded=false;
 try{const c=JSON.parse(localStorage.getItem("oxys-products-cache")||"[]");if(Array.isArray(c)&&c.length){allProducts=c.map(enrich);productsLoaded=true;}}catch(e){}
@@ -752,6 +842,7 @@ function openProduct(id){
     <div class="meta">${esc(metaLine(p))}</div>
     <h3>${esc(p.name)}</h3>
     <div class="gold-rule"></div>
+    <div class="size-row">${p.size?`<span class="size-pill">${esc(/ml$/i.test(p.size)?p.size:p.size+"ml")}</span>`:""}<span class="size-pill">${esc(p.category||"Perfume")}</span>${p.signature?`<span class="size-pill">✦ Signature</span>`:""}</div>
     <div class="price-row">${priceHTML(p,true)}</div>
     ${p.description?`<p class="desc">${esc(p.description)}</p>`:""}
     <p class="${p.inStock?"stock-in":"stock-out"}">${p.inStock?"In Stock — order ke liye available hai":"Out of Stock — jald wapas aayega"}</p>
@@ -1400,7 +1491,9 @@ async function initBottle(){
    renderer.setSize(Math.max(10,rect.width),Math.max(10,rect.height),false);
    camera.aspect=rect.width/Math.max(1,rect.height);camera.updateProjectionMatrix();}
   resize();window.addEventListener("resize",resize);
-  let rotY=-.35,rotX=.04,velY=reducedMotion?0:.012,dragging=false,lastX=0,lastY=0,lastMove=0,visible=true;
+  let rotY=-.35,rotX=.04,velY=reducedMotion?0:.012,dragging=false,lastX=0,lastY=0,lastMove=0,visible=true,scrollSpin=0;
+  const moodRim=[new THREE.Color(0x10b981),new THREE.Color(0xa3e635),new THREE.Color(0xf472b6)];
+  const moodGlow=[new THREE.Color(0xd6b36a),new THREE.Color(0xfacc15),new THREE.Color(0xf9a8d4)];
   stage.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;velY=0;lastMove=performance.now();
    try{stage.setPointerCapture(e.pointerId);}catch(err){}});
   stage.addEventListener("pointermove",e=>{if(!dragging)return;
@@ -1420,14 +1513,109 @@ async function initBottle(){
     if(!reducedMotion&&performance.now()-lastMove>2600)rotY+=.009;
     rotX+=(.04-rotX)*.03;
    }
-   bottle.rotation.y=rotY;bottle.rotation.x=rotX;
+   scrollSpin+=(((window.__oxysScrollSpin||0))-scrollSpin)*.07;
+   const moodIdx=Math.max(0,Math.min(2,window.__oxysMood||0));
+   rim.color.lerp(moodRim[moodIdx],.045);goldGlow.color.lerp(moodGlow[moodIdx],.045);
+   particles.material.color.lerp(moodGlow[moodIdx],.045);
+   bottle.rotation.y=rotY+scrollSpin;bottle.rotation.x=rotX;
    bottle.position.y=.18+Math.sin(t*1.5)*.055;
    particles.rotation.y=t*.07;particles.position.y=Math.sin(t*.8)*.08;
    renderer.render(scene,camera);
   })();
  }catch(e){console.info("OXYS 3D bottle fallback logo",e);stage.classList.remove("ready");}
 }
-initSplash();initBottle();
+
+/* ---------- Scroll-synced hero worlds + mood particles ---------- */
+const OXYS_MOODS=[
+ {word:"Royal Oud",tag:"Dark oud, gold aur embers"},
+ {word:"Fresh Citrus",tag:"Taza citrus aur sunahri roshni"},
+ {word:"Rose Bloom",tag:"Gulab ki pankhudiyan, naram khushbu"}
+];
+function initHeroWorlds(){
+ const hero=$("heroWorlds");if(!hero)return;
+ const layers=[...hero.querySelectorAll("[data-world]")];
+ const word=$("moodWord"),tag=$("moodTagline"),counter=$("moodCounter"),dots=[...hero.querySelectorAll("#moodDots i")];
+ let mood=-1,ticking=false;
+ function setMood(idx){
+  if(idx===mood)return;mood=idx;hero.dataset.mood=String(idx);window.__oxysMood=idx;
+  const m=OXYS_MOODS[idx];
+  if(word){word.classList.add("swap");setTimeout(()=>{word.textContent=m.word;word.classList.remove("swap");},reducedMotion?0:220);}
+  if(tag){tag.classList.add("swap");setTimeout(()=>{tag.textContent=m.tag;tag.classList.remove("swap");},reducedMotion?0:180);}
+  if(counter)counter.textContent="0"+(idx+1)+" / 03";
+  dots.forEach((d,i)=>d.classList.toggle("on",i===idx));
+ }
+ function update(){
+  ticking=false;
+  if(reducedMotion){layers.forEach((l,i)=>l.style.opacity=i===0?"1":"0");setMood(0);window.__oxysScrollSpin=0;return;}
+  const rect=hero.getBoundingClientRect();
+  const travel=Math.max(1,hero.offsetHeight-window.innerHeight);
+  const progress=Math.max(0,Math.min(1,-rect.top/travel));
+  window.__oxysScrollSpin=progress*Math.PI*2;
+  const pos=progress*2,base=Math.min(1,Math.floor(pos)),frac=pos-base;
+  layers.forEach((l,i)=>{
+   let o=0;
+   if(progress>=1)o=i===2?1:0;
+   else if(i===base)o=1-frac;
+   else if(i===base+1)o=frac;
+   l.style.opacity=o.toFixed(3);
+  });
+  setMood(Math.round(pos));
+ }
+ function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
+ window.addEventListener("scroll",onScroll,{passive:true});
+ window.addEventListener("resize",onScroll);
+ update();
+ initMoodParticles(hero);
+}
+function initMoodParticles(hero){
+ const canvas=$("moodParticles");if(!canvas||reducedMotion)return;
+ const ctx=canvas.getContext("2d");if(!ctx)return;
+ const mobile=window.innerWidth<640;
+ const COUNT=mobile?38:72;
+ const parts=[];
+ for(let i=0;i<COUNT;i++)parts.push({
+  x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,
+  s:.12+Math.random()*.45,drift:(Math.random()-.5)*.22,
+  rot:Math.random()*Math.PI*2,vr:(Math.random()-.5)*.02,
+  ph:Math.random()*Math.PI*2,petal:Math.random()<.75
+ });
+ let W=0,H=0,visible=true,last=performance.now();
+ function resize(){
+  const rect=canvas.parentElement.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,mobile?1.5:2);
+  W=Math.max(10,rect.width);H=Math.max(10,rect.height);
+  canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ }
+ resize();window.addEventListener("resize",resize);
+ if(window.IntersectionObserver)new IntersectionObserver(en=>{visible=en[0].isIntersecting;}).observe(hero);
+ const colors=["rgba(244,223,173,","rgba(217,249,157,","rgba(251,207,232,"];
+ const ember="rgba(240,163,94,";
+ function frame(now){
+  requestAnimationFrame(frame);
+  if(!visible||document.hidden)return;
+  const dt=Math.min(50,now-last)/16.7;last=now;
+  const mood=window.__oxysMood||0;
+  ctx.clearRect(0,0,W,H);
+  for(const pt of parts){
+   pt.y+=(mood===2?1:-1)*pt.s*dt/H*7;pt.x+=Math.sin(now/1400+pt.ph)*.00035*dt+pt.drift*dt/W*3;pt.rot+=pt.vr*dt;
+   if(pt.y<-0.03){pt.y=1.03;pt.x=Math.random();}
+   if(pt.x<-0.03)pt.x=1.03;if(pt.x>1.03)pt.x=-0.03;
+   const x=pt.x*W,y=pt.y*H,tw=.45+.55*Math.abs(Math.sin(now/900+pt.ph));
+   if(mood===2&&pt.petal){
+    ctx.save();ctx.translate(x,y);ctx.rotate(pt.rot);
+    ctx.fillStyle=colors[2]+(0.5*tw)+")";
+    ctx.beginPath();ctx.ellipse(0,0,pt.r*2.6,pt.r*1.25,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   }else{
+    const c=(mood===0&&pt.petal)?ember:colors[mood];
+    ctx.fillStyle=c+(0.85*tw)+")";
+    ctx.shadowColor=c+"0.9)";ctx.shadowBlur=mood===0?9:6;
+    ctx.beginPath();ctx.arc(x,y,pt.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   }
+  }
+ }
+ requestAnimationFrame(frame);
+}
+initSplash();initBottle();initHeroWorlds();
 
 start();
 </script>
