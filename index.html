@@ -266,7 +266,24 @@ main.shop h2::after{background:linear-gradient(90deg,rgba(214,179,106,.9),transp
 @keyframes bagBounce{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-10deg)}60%{transform:scale(.88) rotate(7deg)}100%{transform:scale(1)}}
 #bagBtn.bag-bounce{animation:bagBounce .65s cubic-bezier(.2,.8,.3,1.4)}
 #bagBtn.bag-bounce .bag-count{box-shadow:0 0 18px rgba(214,179,106,.95)}
-@media(prefers-reduced-motion:reduce){#splash{display:none}.bottle-hint{animation:none}}
+
+/* Drag-to-rotate product photos */
+.card-img,.modal-img{perspective:950px;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.card-img:active,.modal-img:active{cursor:grabbing}
+.modal-img{overflow:hidden}
+.drag3d{display:block;position:relative;width:100%;aspect-ratio:4/5;transform-style:preserve-3d;will-change:transform}
+.modal-img .drag3d{height:100%}
+@media(min-width:640px){.modal-img .drag3d{aspect-ratio:auto;min-height:480px}}
+.drag3d-face{position:absolute;inset:0;overflow:hidden;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.drag3d-face img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;display:block;pointer-events:none}
+.card:hover .drag3d-face img{transform:none}
+.drag3d-back{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 32%,rgba(214,179,106,.32),transparent 55%),linear-gradient(165deg,#123524,#04120c 60%,#241a06);border:1px solid rgba(214,179,106,.55);box-shadow:inset 0 0 0 1px rgba(244,223,173,.18),inset 0 0 44px rgba(0,0,0,.65)}
+.drag3d-back .logo-img{width:92px;height:92px;object-fit:contain;border-radius:50%;box-shadow:0 0 34px rgba(214,179,106,.5)}
+.drag3d-back .back-name{display:block;font-family:Georgia,serif;color:var(--gold);font-size:19px;letter-spacing:.14em;text-transform:uppercase;line-height:1.5}
+.drag3d-back .back-sub{display:block;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--pale)}
+.drag3d-glare{position:absolute;inset:-10% -60%;background:linear-gradient(105deg,transparent 38%,rgba(255,244,214,.34) 50%,transparent 62%);pointer-events:none;will-change:transform}
+.drag-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap;z-index:6;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#e9d9ae;background:rgba(4,18,12,.62);border:1px solid rgba(214,179,106,.5);border-radius:999px;padding:7px 14px;backdrop-filter:blur(6px);pointer-events:none;animation:hintPulse 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#splash{display:none}.bottle-hint,.drag-hint{animation:none}}
 </style>
 </head>
 <body>
@@ -598,13 +615,42 @@ function shopWhatsApps(){
 function shopWhatsApp(){const l=shopWhatsApps();return l.length?l[0].number:"";}
 
 /* ---------- Storefront ---------- */
+
+function photoHTML(p){
+ if(!p.image_url)return `<div class="no-photo">${logoSVG(64)}<span>OXYS</span></div>`;
+ return `<span class="drag3d" data-drag3d><span class="drag3d-face"><img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" draggable="false"><span class="drag3d-glare"></span></span><span class="drag3d-face drag3d-back">${logoSVG(92)}<span class="back-name">${esc(p.name)}</span><span class="back-sub">OXYS Fragrances</span></span></span>`;
+}
+function attachDrag3D(scope){
+ (scope||document).querySelectorAll("[data-drag3d]").forEach(el=>{
+  if(el.dataset.dragBound)return;el.dataset.dragBound="1";
+  const host=el.closest(".card-img,.modal-img")||el,glare=el.querySelector(".drag3d-glare");
+  let startX=0,startY=0,dragging=false,active=false,pid=null;
+  const reset=()=>{el.style.transition="transform .7s cubic-bezier(.2,.8,.25,1.15)";el.style.transform="rotateY(0deg) scale(1)";
+   if(glare){glare.style.transition="transform .7s ease";glare.style.transform="translateX(0)";}};
+  host.addEventListener("pointerdown",e=>{if(e.button!==undefined&&e.button!==0)return;
+   startX=e.clientX;startY=e.clientY;dragging=false;active=true;pid=e.pointerId;
+   el.style.transition="none";if(glare)glare.style.transition="none";});
+  host.addEventListener("pointermove",e=>{if(!active||e.pointerId!==pid)return;
+   const dx=e.clientX-startX,dy=e.clientY-startY;
+   if(!dragging){if(Math.abs(dx)<9)return;if(Math.abs(dy)>Math.abs(dx)*1.4){active=false;return;}
+    dragging=true;try{host.setPointerCapture(pid);}catch(_){}}
+   const rot=Math.max(-165,Math.min(165,dx*.6)),sc=1+Math.min(Math.abs(rot)/165,1)*.045;
+   el.style.transform=`rotateY(${rot}deg) scale(${sc})`;
+   if(glare)glare.style.transform=`translateX(${rot*.55}%)`;});
+  const end=e=>{if(!active||(e.pointerId!==undefined&&e.pointerId!==pid))return;active=false;
+   if(dragging){const kill=ev=>{ev.preventDefault();ev.stopPropagation();};
+    host.addEventListener("click",kill,{capture:true,once:true});
+    setTimeout(()=>host.removeEventListener("click",kill,{capture:true}),350);}
+   dragging=false;reset();};
+  host.addEventListener("pointerup",end);host.addEventListener("pointercancel",end);
+ });
+}
 function cardHTML(p){
  return `<article class="card"><span class="vip-ribbon">✦ VIP ✦</span>
   <button class="card-img" data-open="${esc(p.id)}" aria-label="${esc(p.name)}">
    ${p.discount>0?`<span class="badge-off">-${p.discount}%</span>`:""}
    ${p.signature?`<span class="badge-sig">Signature</span>`:""}
-   ${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`
-     :`<div class="no-photo">${logoSVG(64)}<span>OXYS</span></div>`}
+   ${photoHTML(p)}
    ${!p.inStock?`<span class="oos-strip">Out of Stock</span>`:""}
   </button>
   <div class="card-body">
@@ -651,6 +697,7 @@ function renderProducts(){
  }
  box.innerHTML=`<div class="grid">${list.map(cardHTML).join("")}</div>`;
  box.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProduct(b.dataset.open));
+ attachDrag3D(box);
  box.querySelectorAll("[data-bag]").forEach(b=>b.onclick=()=>addToBag(b.dataset.bag,1,b));
  box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>openCheckout(b.dataset.buy,1));
 }
@@ -699,7 +746,7 @@ function openProduct(id){
   <div class="modal-grid">
    <div class="modal-img">
     ${p.discount>0?`<span class="badge-off" style="top:16px;left:16px">-${p.discount}% OFF</span>`:""}
-    ${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}">`:`<div class="no-photo" style="height:100%;min-height:380px">${logoSVG(80)}<span>OXYS</span></div>`}
+    ${p.image_url?photoHTML(p)+`<span class="drag-hint">👆 Drag karke ghumayen</span>`:`<div class="no-photo" style="height:100%;min-height:380px">${logoSVG(80)}<span>OXYS</span></div>`}
    </div>
    <div class="modal-body">
     <div class="meta">${esc(metaLine(p))}</div>
@@ -724,6 +771,7 @@ function openProduct(id){
  $("modalBuy").onclick=()=>{closeModal();openCheckout(p.id,modalQty);};
  const wa=$("modalWa");if(wa)wa.onclick=()=>{closeModal();openCheckout(p.id,modalQty);};
  document.querySelectorAll("[data-close-modal]").forEach(el=>el.onclick=closeModal);
+ attachDrag3D($("modalWrap"));
 }
 function closeModal(){$("modalWrap").innerHTML="";}
 
