@@ -1562,7 +1562,7 @@ if(newsForm)newsForm.onsubmit=async e=>{e.preventDefault();
    ya email allowlist mein ho (Saif ka Google), ya admin_users table mein ho.
    Password form public ko kabhi nahi dikhta; sirf emergency hash
    #oxys-owner-access par khulta hai taake Saif lockout na ho. */
-const ADMIN_ALLOWLIST_EMAILS=["muhmmadsaifullah7565@gmail.com"];
+const ADMIN_ALLOWLIST_EMAILS=["muhmmadsaifullah7565@gmail.com","malikfahad06gj9@gmail.com"];
 let adminAuthorized=false,adminVisSeq=0;
 function isAllowlistedAdmin(user){
  return !!user&&ADMIN_ALLOWLIST_EMAILS.includes(String(user.email||"").trim().toLowerCase());
