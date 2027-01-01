@@ -1236,8 +1236,16 @@ function observeReveals(scope){
  });
 }
 let loadFailed=false, productsLoaded=false;
-try{const c=JSON.parse(localStorage.getItem("oxys-products-cache")||"[]");if(Array.isArray(c)&&c.length){allProducts=c.map(enrich);productsLoaded=true;}}catch(e){}
+const PRODUCTS_CACHE_TTL=5*60*1000;
+try{const c=JSON.parse(localStorage.getItem("oxys-products-cache")||"null");
+ if(c&&c.v===2&&Array.isArray(c.data)&&Date.now()-(c.ts||0)<PRODUCTS_CACHE_TTL&&c.data.length){allProducts=c.data.map(enrich);productsLoaded=true;}
+ else localStorage.removeItem("oxys-products-cache");}catch(e){}
+let productsLoading=false;
 async function loadProducts(){
+ if(productsLoading)return;productsLoading=true;
+ try{await loadProductsInner();}finally{productsLoading=false;}
+}
+async function loadProductsInner(){
  const box=$("products");
  if(allProducts.length)renderProducts();
  else if(!loadFailed)box.innerHTML='<div class="state">Collection load ho rahi hai…</div>';
@@ -1246,10 +1254,12 @@ async function loadProducts(){
   try{
    const client=await ensureDb();
    if(!client)throw new Error("connection unavailable");
-   const {data,error}=await withTimeout(client.from("products").select("*").eq("active",true).order("created_at",{ascending:false}),12000);
+   let q=client.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
+   if(q.setHeader)q=q.setHeader("Cache-Control","no-cache").setHeader("Pragma","no-cache");
+   const {data,error}=await withTimeout(q,12000);
    if(error)throw error;
    allProducts=(data||[]).map(enrich);loadFailed=false;productsLoaded=true;
-   try{localStorage.setItem("oxys-products-cache",JSON.stringify(data||[]));}catch(e){}
+   try{localStorage.setItem("oxys-products-cache",JSON.stringify({v:2,ts:Date.now(),data:data||[]}));}catch(e){}
    showNetNotice(navigator.onLine===false?"Internet band hai — purani collection dikhai ja rahi hai.":"");
    renderProducts();return;
   }catch(error){lastErr=error;console.error("OXYS: products load attempt failed.",error);if(attempt<2)await sleep(1200*(attempt+1));}
@@ -1513,11 +1523,23 @@ function renderQuiz(){
 }
 renderQuiz();renderGiftSets();
 const newsForm=$("newsForm");
-if(newsForm)newsForm.onsubmit=e=>{e.preventDefault();
- const em=$("newsEmail").value.trim();if(!em)return;
- try{const l=JSON.parse(localStorage.getItem("oxys-newsletter")||"[]");if(!l.includes(em))l.push(em);localStorage.setItem("oxys-newsletter",JSON.stringify(l));}catch(_){}
- $("newsNote").textContent="Shukriya! Aap Inner Circle mein shamil ho gaye hain. ✦";
- toast("Subscribe ho gaya — shukriya!");newsForm.reset();};
+if(newsForm)newsForm.onsubmit=async e=>{e.preventDefault();
+ const em=$("newsEmail").value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$("newsNote").textContent="Meharbani karke sahi email likhen.";return;}
+ const btn=newsForm.querySelector("button");if(btn)btn.disabled=true;
+ let saved=false;
+ try{const client=await ensureDb();
+  if(client){const {error}=await withTimeout(client.from("newsletter_subscribers").insert({email:em}),10000);
+   if(!error||error.code==="23505")saved=true;}
+ }catch(_){}
+ if(btn)btn.disabled=false;
+ if(saved){$("newsNote").textContent="Shukriya! Aap Inner Circle mein shamil ho gaye hain. ✦";toast("Subscribe ho gaya — shukriya!");newsForm.reset();return;}
+ if(!settingsLoaded)await loadRemoteSettings();
+ const wa=typeof shopWhatsApp==="function"?shopWhatsApp():"";
+ if(wa){const link="https://wa.me/"+wa+"?text="+encodeURIComponent("Assalam o Alaikum! Mujhe OXYS Inner Circle mein subscribe karna hai. Meri email: "+em);
+  $("newsNote").innerHTML='Subscribe mukammal karne ke liye <a href="'+link+'" target="_blank" rel="noopener" style="color:var(--pale);text-decoration:underline">WhatsApp par confirm karen</a> ✦';}
+ else $("newsNote").textContent="Abhi subscribe nahi ho saka, thodi dair baad dobara try karen.";
+ newsForm.reset();};
 
 /* ---------- Admin ---------- */
 function showStore(){$("adminView").classList.add("hidden");$("store").classList.remove("hidden");$("shopFooter").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
@@ -1655,7 +1677,7 @@ async function deleteProduct(id){
   if(error)throw error;
   if(!data||!data.length)throw new Error("delete not applied");
   toast("Perfume delete ho gaya.");
-  await loadAdminProducts();await loadProducts();
+  try{localStorage.removeItem("oxys-products-cache");}catch(e){} await loadAdminProducts();await loadProducts();
  }catch(err){console.error(err);toast("Delete nahi ho saka. Internet check karke dobara try karen.");renderAdminList();}
 }
 
@@ -1761,7 +1783,7 @@ async function saveProduct(e){
   if(!res.data||!res.data.length)throw new Error("save not applied");
   $("productFormWrap").innerHTML="";
   toast(product.name+(product.active?" save ho gaya aur website par live hai.":" save ho gaya (abhi inactive hai, website par nazar nahi aayega)."));
-  await loadAdminProducts();await loadProducts();
+  try{localStorage.removeItem("oxys-products-cache");}catch(e){} await loadAdminProducts();await loadProducts();
  }catch(ex){
   console.error(ex);
   err.textContent=/fetch|network|failed/i.test(String(ex.message||""))?backendDownMsg():"Save nahi ho saka: "+(ex.message||"dobara try karen");
@@ -1786,12 +1808,14 @@ async function loadRemoteSettings(){
   try{
    const client=await ensureDb();
    if(!client)throw new Error("connection unavailable");
-   const {data,error}=await withTimeout(client.from("settings").select("value").eq("key","shop_settings").maybeSingle(),12000);
+   let sq=client.from("settings").select("value").eq("key","shop_settings");
+   if(sq.setHeader)sq=sq.setHeader("Cache-Control","no-cache").setHeader("Pragma","no-cache");
+   const {data,error}=await withTimeout(sq.maybeSingle(),12000);
    if(error)throw error;
    if(data&&data.value){
     const v=typeof data.value==="string"?JSON.parse(data.value):data.value;
     settings={...settings,...v};
-    try{localStorage.setItem("oxys-settings",JSON.stringify(settings));}catch(e){}
+    try{localStorage.setItem("oxys-settings",JSON.stringify(settings));localStorage.setItem("oxys-settings-ts",String(Date.now()));}catch(e){}
     applySettings();renderProducts();
     if(currentUser&&!$("panel").classList.contains("hidden"))fillSettings();
    }
@@ -1850,6 +1874,14 @@ $("accountForm").onsubmit=async e=>{
 
 window.addEventListener("offline",()=>{showNetNotice("Internet band ho gaya hai — purani collection dikhai ja rahi hai. Connection wapas aate hi khud refresh ho jayegi.");});
 window.addEventListener("online",()=>{showNetNotice("Internet wapas aa gaya hai — collection refresh ho rahi hai…");loadRemoteSettings();loadProducts().then(()=>showNetNotice(""));});
+let lastDataRefresh=Date.now();
+function refreshData(){if(document.hidden||navigator.onLine===false)return;
+ if(Date.now()-lastDataRefresh<20000)return;lastDataRefresh=Date.now();
+ loadRemoteSettings();loadProducts();}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshData();});
+window.addEventListener("focus",refreshData);
+window.addEventListener("pageshow",refreshData);
+setInterval(refreshData,60000);
 async function start(){
  if(allProducts.length)renderProducts();
  if(navigator.onLine===false)showNetNotice("Internet band hai — purani collection dikhai ja rahi hai.");
