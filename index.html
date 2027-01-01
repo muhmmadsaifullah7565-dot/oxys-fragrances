@@ -235,6 +235,12 @@ main.shop h2::after{background:linear-gradient(90deg,rgba(201,164,92,.9),transpa
  main.shop h2{gap:10px;letter-spacing:.10em}
  .filters button{padding:10px 17px;letter-spacing:.14em}
 }
+.account-btn{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(201,164,92,.55);color:var(--pale);border-radius:999px;padding:6px 12px 6px 7px;cursor:pointer;font-size:13px;max-width:150px}
+.account-btn img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.account-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wish-btn{position:absolute;top:12px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:1px solid rgba(201,164,92,.6);background:rgba(4,18,12,.72);color:#fff;font-size:19px;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.wish-btn.on{color:#fb7185;border-color:#fb7185}
+@media(max-width:640px){.account-btn span{display:none}.account-btn{padding:5px}}
 </style>
 
 <style>
@@ -490,11 +496,13 @@ footer,.empty-card,.login-card,.panel-card{box-shadow:0 30px 80px rgba(0,0,0,.6)
    <a href="#collection">Collection</a>
    <button class="icon-btn" id="searchBtn" aria-label="Search">⌕</button>
    <button class="icon-btn" id="bagBtn" aria-label="My Bag">👜<span id="bagCount" class="bag-count hidden">0</span></button>
+   <button class="account-btn" id="accountBtn" aria-label="Account"><span id="accountIcon">👤</span><span id="accountLabel">Login</span></button>
    <div class="menu-wrap">
     <button class="icon-btn" id="dotsBtn" aria-label="Menu" style="width:36px;height:36px">⋮</button>
     <div class="dropdown hidden" id="dotsMenu">
      <button id="adminNav" class="gold">🔒 <span id="adminNavText">Admin Login</span></button>
      <button id="bagNav">👜 <span id="bagNavText">My Bag</span></button>
+     <button id="accountNav">👤 <span id="accountNavText">Google se Login</span></button>
      <button id="collectionNav">✦ Collection</button>
     </div>
    </div>
@@ -1035,6 +1043,8 @@ let settings={announce:"",hero:"Scent of Luxury",whatsapp:null,whatsapp1:null,wh
 let settingsLoaded=false;
 try{const s=JSON.parse(localStorage.getItem("oxys-settings")||"null");if(s)settings={...settings,...s};}catch(e){}
 let bag=[];try{const parsedBag=JSON.parse(localStorage.getItem("oxys-bag")||"[]");bag=Array.isArray(parsedBag)?parsedBag.filter(i=>i&&i.id!=null&&Number(i.qty)>0).map(i=>({id:i.id,qty:Math.min(99,Math.floor(Number(i.qty)))})):[];}catch(e){bag=[];}
+let wishlist=[];try{const w=JSON.parse(localStorage.getItem("oxys-wishlist")||"[]");wishlist=Array.isArray(w)?[...new Set(w.map(String))]:[];}catch(e){wishlist=[];}
+let customerUser=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>"Rs "+Number(v||0).toLocaleString("en-PK",{maximumFractionDigits:0});
@@ -1172,6 +1182,7 @@ function initFalling(scope){(scope||document).querySelectorAll("[data-fall]").fo
 function cardHTML(p){
  const catClass=p.category==="Women"?"cat-women":p.category==="Unisex"?"cat-unisex":"cat-men";
  return `<article class="card reveal ${catClass}"><span class="vip-ribbon">✦ VIP ✦</span>
+  <button class="wish-btn ${wishlist.includes(String(p.id))?"on":""}" data-wish="${esc(p.id)}" aria-label="Pasandeeda">${wishlist.includes(String(p.id))?"♥":"♡"}</button>
   <button class="card-img" data-open="${esc(p.id)}" aria-label="${esc(p.name)}">
    ${p.discount>0?`<span class="badge-off">-${p.discount}%</span>`:""}
    ${p.signature?`<span class="badge-sig">Signature</span>`:""}
@@ -1224,6 +1235,7 @@ function renderProducts(){
  box.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProduct(b.dataset.open));
  attachDrag3D(box);observeReveals(box);initFalling(box);
  box.querySelectorAll("[data-bag]").forEach(b=>b.onclick=()=>addToBag(b.dataset.bag,1,b));
+ box.querySelectorAll("[data-wish]").forEach(b=>b.onclick=()=>toggleWish(b.dataset.wish));
  box.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>openCheckout(b.dataset.buy,1));
  if(typeof renderGiftSets==="function")renderGiftSets();
 }
@@ -1413,7 +1425,12 @@ async function openCheckout(id,qty){
 }
 
 /* ---------- Bag ---------- */
-function saveBag(){localStorage.setItem("oxys-bag",JSON.stringify(bag));renderBagCount();}
+function saveBag(){localStorage.setItem("oxys-bag",JSON.stringify(bag));renderBagCount();syncAccountData();}
+function saveWishlist(){localStorage.setItem("oxys-wishlist",JSON.stringify(wishlist));syncAccountData();}
+function toggleWish(id){id=String(id);
+ if(wishlist.includes(id)){wishlist=wishlist.filter(x=>x!==id);toast("Pasandeeda se hata diya.");}
+ else{wishlist.push(id);toast(customerUser?"Pasandeeda mein add ho gaya — account mein sync ho gaya.":"Pasandeeda mein add ho gaya. Google login karen to har device par milega.");}
+ saveWishlist();renderProducts();}
 function renderBagCount(){
  const n=bag.reduce((s,i)=>s+i.qty,0);
  $("bagCount").textContent=n;$("bagCount").classList.toggle("hidden",!n);
@@ -1576,9 +1593,9 @@ async function checkAdmin(user){
   const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
   if(error)throw error;
   if(!data){
-   await db.auth.signOut();currentUser=null;
+   currentUser=null;
    showLogin();
-   const e=$("loginError");e.textContent="Ye account admin ke tor par registered nahi hai.";e.classList.remove("hidden");
+   const e=$("loginError");e.textContent="Ye customer account hai, admin nahi. Admin email aur password se login karen.";e.classList.remove("hidden");
    return false;
   }
  }catch(err){
@@ -1615,7 +1632,7 @@ $("loginForm").onsubmit=async e=>{
  }finally{btn.disabled=false;btn.innerHTML="🔒 Login Karen";}
 };
 $("logoutBtn2").onclick=async()=>{
- try{await db.auth.signOut();}catch(e){}
+ try{await db.auth.signOut();}catch(e){} customerUser=null;renderAccount();
  currentUser=null;$("adminNavText").textContent="Admin Login";
  showStore();loadProducts();toast("Logout ho gaya.");
 };
@@ -1882,6 +1899,91 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDat
 window.addEventListener("focus",refreshData);
 window.addEventListener("pageshow",refreshData);
 setInterval(refreshData,60000);
+
+/* ---------- Customer Google account + bag/wishlist sync ---------- */
+let syncTimer=null,syncingAccount=false;
+function accountName(u){const m=(u&&u.user_metadata)||{};return m.full_name||m.name||(u&&u.email?u.email.split("@")[0]:"");}
+function renderAccount(){
+ const btn=$("accountBtn");if(!btn)return;
+ if(customerUser){const m=customerUser.user_metadata||{};const av=m.avatar_url||m.picture||"";
+  $("accountIcon").innerHTML=av?'<img src="'+esc(av)+'" alt="">':"👤";
+  $("accountLabel").textContent=accountName(customerUser);
+  $("accountNavText").textContent=accountName(customerUser)+" — Account";
+ }else{$("accountIcon").textContent="👤";$("accountLabel").textContent="Login";$("accountNavText").textContent="Google se Login";}
+}
+function syncAccountData(){
+ if(!customerUser||!db||syncingAccount)return;
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(async()=>{
+  if(!customerUser||!db)return;syncingAccount=true;
+  try{await db.auth.updateUser({data:{oxys_bag:bag,oxys_wishlist:wishlist}});}catch(e){console.info("OXYS account sync failed");}
+  syncingAccount=false;
+ },800);
+}
+async function mergeAccountData(user){
+ if(!user)return;
+ const m=user.user_metadata||{};
+ const remoteBag=Array.isArray(m.oxys_bag)?m.oxys_bag:[];
+ remoteBag.forEach(i=>{if(!i||i.id==null)return;const f=bag.find(x=>String(x.id)===String(i.id));
+  const q=Math.min(99,Math.max(1,Math.floor(Number(i.qty)||1)));
+  if(f)f.qty=Math.max(f.qty,q);else bag.push({id:i.id,qty:q});});
+ const remoteWish=Array.isArray(m.oxys_wishlist)?m.oxys_wishlist.map(String):[];
+ wishlist=[...new Set([...wishlist,...remoteWish])];
+ localStorage.setItem("oxys-bag",JSON.stringify(bag));
+ localStorage.setItem("oxys-wishlist",JSON.stringify(wishlist));
+ renderBagCount();renderProducts();
+ syncAccountData();
+}
+async function signInGoogle(){
+ const client=await ensureDb();
+ if(!client){toast("Internet check karke dobara try karen.");return;}
+ try{
+  const {error}=await client.auth.signInWithOAuth({provider:"google",
+   options:{redirectTo:window.location.origin+window.location.pathname}});
+  if(error)throw error;
+ }catch(e){console.info("OXYS Google login:",e&&e.message);
+  toast("Google login abhi setup ho raha hai, thodi dair baad try karen.");}
+}
+function openAccount(){
+ const wrap=$("drawerWrap");
+ if(!customerUser){
+  wrap.innerHTML=`<div class="overlay" data-close-drawer></div>
+  <div class="drawer" role="dialog" aria-label="Account">
+   <div class="drawer-head"><h3>👤 Mera Account</h3><button class="icon-btn" data-close-drawer>✕</button></div>
+   <div class="drawer-items"><p style="color:var(--dim);line-height:1.7">Google se login karen to aap ka bag aur pasandeeda perfumes har device par sync rahenge.</p>
+   <button class="submit-gold" id="googleLoginBtn" style="width:100%">G &nbsp; Google se Login Karen</button></div></div>`;
+  $("googleLoginBtn").onclick=signInGoogle;
+ }else{
+  const m=customerUser.user_metadata||{};const av=m.avatar_url||m.picture||"";
+  const wishItems=wishlist.map(id=>allProducts.find(x=>String(x.id)===id)).filter(Boolean);
+  wrap.innerHTML=`<div class="overlay" data-close-drawer></div>
+  <div class="drawer" role="dialog" aria-label="Account">
+   <div class="drawer-head"><h3>👤 Mera Account</h3><button class="icon-btn" data-close-drawer>✕</button></div>
+   <div class="drawer-items">
+    <div style="display:flex;gap:14px;align-items:center">${av?`<img src="${esc(av)}" alt="" style="width:54px;height:54px;border-radius:50%">`:""}
+     <div><div class="serif" style="color:var(--gold);font-size:19px">${esc(accountName(customerUser))}</div>
+     <div style="color:var(--dim);font-size:13px">${esc(customerUser.email||"")}</div></div></div>
+    <p style="color:var(--dim);line-height:1.7">Bag: ${bag.reduce((a,i)=>a+i.qty,0)} perfume · Pasandeeda: ${wishlist.length} — ye account mein sync hain, har device par milenge.</p>
+    ${wishItems.length?`<h4 class="serif" style="color:var(--gold)">♥ Pasandeeda</h4>`+wishItems.map(p=>`<div class="bag-row"><div style="flex:1"><div class="serif" style="text-transform:uppercase;color:var(--gold)">${esc(p.name)}</div><div style="color:var(--dim);font-size:13px">${money(p.finalPrice)}</div></div><button class="btn-outline" data-wish-open="${esc(p.id)}">Dekhen</button></div>`).join(""):""}
+    <button class="btn-outline" id="accountSignOut" style="width:100%;margin-top:18px">Sign Out</button>
+   </div></div>`;
+  wrap.querySelectorAll("[data-wish-open]").forEach(b=>b.onclick=()=>{wrap.innerHTML="";openProduct(b.dataset.wishOpen);});
+  $("accountSignOut").onclick=async()=>{try{await db.auth.signOut();}catch(e){}
+   customerUser=null;currentUser=null;renderAccount();wrap.innerHTML="";toast("Sign out ho gaya.");};
+ }
+ wrap.querySelectorAll("[data-close-drawer]").forEach(b=>b.onclick=()=>wrap.innerHTML="");
+}
+$("accountBtn").onclick=openAccount;
+$("accountNav").onclick=()=>{$("dotsMenu").classList.add("hidden");openAccount();};
+async function initCustomerAuth(){
+ const client=await ensureDb();if(!client)return;
+ client.auth.onAuthStateChange(async(event,session)=>{
+  const user=session?session.user:null;
+  const changed=String(customerUser&&customerUser.id)!==String(user&&user.id);
+  customerUser=user;renderAccount();
+  if(user&&changed&&(event==="SIGNED_IN"||event==="INITIAL_SESSION"))await mergeAccountData(user);
+ });
+}
 async function start(){
  if(allProducts.length)renderProducts();
  if(navigator.onLine===false)showNetNotice("Internet band hai — purani collection dikhai ja rahi hai.");
@@ -1889,9 +1991,11 @@ async function start(){
  loadProducts();
  await ensureDb();
  if(!db)return;
+ initCustomerAuth();
  try{
   const {data}=await db.auth.getSession();
   if(data.session){
+   customerUser=data.session.user;renderAccount();await mergeAccountData(customerUser);
    const {data:adm}=await db.from("admin_users").select("user_id").eq("user_id",data.session.user.id).maybeSingle();
    if(adm){currentUser=data.session.user;$("adminNavText").textContent="Admin Panel";}
   }
