@@ -732,6 +732,147 @@ main.shop,.ox-sec{background:transparent}
 .hero-shade{z-index:0}
 @media(max-width:640px){.smoke{filter:blur(26px)}.smoke-c{width:52vmax;margin-left:-26vmax;height:58vmax}}
 </style>
+
+<style>
+/* === Mobile responsive fix: phone par PC-style nahi, proper mobile layout === */
+/* Smoke: rectangular blocks khatam — sirf smooth radial, kinare mask se fade */
+.smoke{mix-blend-mode:normal;opacity:.5;filter:blur(42px);-webkit-mask-image:radial-gradient(ellipse at center,#000 0%,rgba(0,0,0,.55) 42%,transparent 68%);mask-image:radial-gradient(ellipse at center,#000 0%,rgba(0,0,0,.55) 42%,transparent 68%)}
+.smoke-a{background:radial-gradient(ellipse 46% 52% at 42% 58%,rgba(255,243,207,.5),transparent 62%),radial-gradient(ellipse 38% 44% at 64% 40%,rgba(244,223,173,.36),transparent 64%)}
+.smoke-b{background:radial-gradient(ellipse 44% 52% at 58% 58%,rgba(255,214,232,.42),transparent 62%),radial-gradient(ellipse 36% 44% at 38% 40%,rgba(244,180,200,.3),transparent 64%)}
+.smoke-c{background:radial-gradient(ellipse 44% 30% at 50% 80%,rgba(255,243,207,.52),transparent 64%),radial-gradient(ellipse 36% 27% at 45% 55%,rgba(244,223,173,.4),transparent 66%),radial-gradient(ellipse 28% 22% at 56% 32%,rgba(255,214,232,.34),transparent 66%)}
+.smoke::before,.smoke::after{-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 66%);mask-image:radial-gradient(circle,#000 0%,transparent 66%)}
+@media(max-width:639px){
+ html,body{overflow-x:clip;max-width:100%}
+ .announce{font-size:11px;letter-spacing:.18em;padding:8px 10px;line-height:1.5}
+ .hdr-in{padding:10px 12px;gap:8px}
+ .logo{gap:8px;min-width:0}
+ #logoHeader .logo-img{width:38px;height:38px}
+ .wordmark{font-size:13px;letter-spacing:.08em}
+ nav.main{gap:0;flex:none}
+ nav.main a{display:none}
+ .icon-btn{width:44px;height:44px;font-size:18px}
+ #dotsBtn{width:44px!important;height:44px!important}
+ .dropdown{width:min(224px,86vw)}
+ .dropdown button{min-height:48px}
+ /* Hero: bottle bari center, sab kuch ek screen mein fit */
+ .hero{height:190svh}
+ .hero-sticky{top:59px;height:calc(100svh - 59px);min-height:0}
+ .hero-in{padding:6px 14px 14px;width:100%}
+ .hero #bottleStage{width:min(100%,420px);height:clamp(295px,44svh,375px)}
+ #logoHero .logo-img{width:170px;height:170px}
+ .mood-word{font-size:clamp(42px,13vw,56px);letter-spacing:0;top:29%;max-width:97vw}
+ .hero h1{font-size:clamp(26px,7.4vw,33px);letter-spacing:.06em;line-height:1.15;margin-top:4px;padding:0}
+ .hero-rule{margin:10px auto 0;max-width:250px}
+ .hero p{font-size:11px;letter-spacing:.2em;line-height:1.75;margin-top:10px;padding:0 4px}
+ .mood-caption{gap:8px;margin-top:10px;flex-wrap:wrap;padding:0 2px}
+ .mood-counter{font-size:11px;letter-spacing:.2em}
+ .mood-tagline{font-size:14px}
+ .scroll-cue{display:none}
+ .hero .hero-btns{margin-top:14px;gap:10px;flex-wrap:nowrap}
+ .hero-btns .btn-gold,.hero-btns .btn-outline{min-height:50px;padding:13px 20px;font-size:12px;letter-spacing:.14em;white-space:nowrap}
+ .smoke{filter:blur(30px);opacity:.45}
+ .smoke-a{left:-32vmax;width:78vmax;height:52vmax}
+ .smoke-b{right:-34vmax;width:78vmax;height:54vmax}
+ .smoke-c{width:64vmax;margin-left:-32vmax;height:62vmax}
+ .notes-marquee{padding:11px 0}
+ .marquee-track{font-size:13px;letter-spacing:.22em}
+ /* Collection: 2 column, readable cards */
+ main.shop{padding:36px 14px 48px;scroll-margin-top:76px}
+ main.shop h2{font-size:24px;letter-spacing:.08em;gap:10px}
+ main.shop h2::before,main.shop h2::after{min-width:14px}
+ .controls{margin-top:24px;gap:12px}
+ .search-wrap input{min-height:50px;font-size:16px}
+ .sort-wrap{justify-content:space-between}
+ .sort-wrap select{flex:1;min-height:50px;font-size:16px;max-width:240px}
+ .filters{gap:8px;margin-top:18px}
+ .filters button{min-height:44px;padding:10px 16px;letter-spacing:.12em}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px;margin-top:28px}
+ .card{border-radius:16px;min-width:0}
+ .card::before,.card::after{border-radius:16px}
+ .card-img{border-radius:16px 16px 0 0}
+ .card-body{padding:12px 10px 14px}
+ .card .meta{font-size:11px;letter-spacing:.13em;line-height:1.55}
+ .card h3{font-size:16px;line-height:1.3;margin-top:6px;overflow-wrap:break-word}
+ .card .price-row{gap:6px;margin-top:8px}
+ .card .price{font-size:19px}
+ .card .old{font-size:12px}
+ .card .save{font-size:11px}
+ .card .add-bag{height:48px;min-height:48px;margin-top:12px;padding:0 6px;font-size:11px;letter-spacing:.09em;white-space:nowrap}
+ .card .buy-now{margin-top:8px!important}
+ .badge-off{top:10px;left:10px;padding:5px 8px;font-size:11px}
+ .badge-sig{left:10px;bottom:10px;padding:5px 8px;font-size:10px;letter-spacing:.08em}
+ .vip-ribbon{top:14px;font-size:8px;padding:4px 30px}
+ .empty-card{padding:40px 20px}
+ /* Sections */
+ .ox-sec{padding:56px 16px 6px}
+ .ox-eyebrow{letter-spacing:.22em;line-height:1.7}
+ .ox-h2{font-size:26px;letter-spacing:.08em;line-height:1.3;margin-bottom:28px;overflow-wrap:break-word}
+ .quiz-card{padding:26px 18px;border-radius:18px}
+ .quiz-q{font-size:21px;line-height:1.4}
+ .quiz-opts{gap:10px}
+ .quiz-opts button{flex:1 1 132px;min-height:50px;padding:12px 16px;font-size:15px}
+ .craft-grid,.legacy-grid,.testi-grid{gap:14px}
+ .craft-step{padding:26px 18px}
+ .legacy-grid>div{padding:16px 6px}
+ .legacy-big{font-size:34px}
+ .gift-track{margin:0 -16px;padding:6px 16px 20px;gap:14px}
+ .gift-card{flex:0 0 min(72vw,260px)}
+ .gift-card img{height:238px}
+ .gift-card .g-tag{font-size:11px;letter-spacing:.18em}
+ .journey-sec{padding:72px 18px;margin-top:48px}
+ .journey-h{font-size:26px;letter-spacing:.06em}
+ .testi-card{padding:24px 18px}
+ .faq-list summary{font-size:14px;letter-spacing:.06em;line-height:1.5;padding:17px 0;min-height:52px}
+ .newsletter-sec{padding:56px 16px;margin-top:56px}
+ .news-h{font-size:24px;letter-spacing:.08em}
+ .news-form{flex-direction:column;border-radius:22px;padding:8px;gap:8px}
+ .news-form input{text-align:center;padding:14px 12px;min-height:50px}
+ .news-form button{min-height:50px;border-radius:999px;padding:14px 20px}
+ /* Footer big naam fit */
+ footer{padding:36px 14px 28px}
+ .footer-big{font-size:clamp(23px,6.3vw,30px);letter-spacing:.01em;white-space:nowrap;max-width:100%}
+ .footer-links{gap:6px 18px;margin-bottom:14px}
+ .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 2px;letter-spacing:.14em}
+ footer .copy{font-size:12px;letter-spacing:.1em;line-height:1.7}
+ footer .admin-link{min-height:44px;padding:10px 14px}
+ /* Modal / checkout / drawer full width */
+ .modal{inset:auto 0 0 0;width:100%;max-width:100%!important;max-height:94svh;border-radius:20px 20px 0 0}
+ .modal-body{padding:24px 18px 30px}
+ .modal-body h3{font-size:30px}
+ .modal-body .price-row .price{font-size:32px!important}
+ .modal>div:not(.modal-grid){padding:24px 16px 28px!important}
+ .modal .two-col{grid-template-columns:1fr 1fr!important}
+ .close-x{width:44px;height:44px;top:10px;right:10px}
+ .qty button{width:44px;height:44px}
+ .field input,.field select,.field textarea{min-height:50px;font-size:16px}
+ .submit-gold,.btn-wa{min-height:52px}
+ .drawer{width:min(92vw,28rem)}
+ .toast{bottom:14px;width:calc(100vw - 28px);text-align:center}
+ /* Admin mobile */
+ .admin-view{padding:0 12px 60px}
+ .stats{gap:8px}
+ .stat{padding:12px 6px}
+ .stat .num{font-size:24px}
+ .stat .lbl{font-size:10px;letter-spacing:.1em}
+ .tabs button{min-height:44px}
+ .panel-card{padding:20px 14px}
+ .admin-row{padding:12px 10px;gap:10px}
+ .icon-square{width:44px;height:44px}
+ .login-card{padding:32px 18px}
+}
+@media(max-width:380px){
+ .wordmark{font-size:12px;letter-spacing:.04em}
+ #logoHeader .logo-img{width:34px;height:34px}
+ .hero #bottleStage{height:clamp(282px,42svh,345px)}
+ .mood-word{font-size:clamp(38px,12.4vw,48px)}
+ .hero h1{font-size:25px}
+ .hero-btns .btn-gold,.hero-btns .btn-outline{padding:12px 15px;font-size:11px;letter-spacing:.1em}
+ .grid{gap:16px 8px}
+ .card-body{padding:11px 9px 13px}
+ .card .add-bag{font-size:10.5px;letter-spacing:.05em}
+ main.shop{padding-left:12px;padding-right:12px}
+}
+</style>
 <style>
 /* Admin */
 .admin-view{max-width:64rem;margin:0 auto;padding:0 16px 80px}
@@ -1893,7 +2034,9 @@ async function initBottle(){
   bottle.scale.setScalar(.86);bottle.position.y=.02;
   function resize(){const rect=stage.getBoundingClientRect();
    renderer.setSize(Math.max(10,rect.width),Math.max(10,rect.height),false);
-   camera.aspect=rect.width/Math.max(1,rect.height);camera.updateProjectionMatrix();}
+   camera.aspect=rect.width/Math.max(1,rect.height);
+   camera.position.z=rect.width<640?6.35:8.2; /* mobile: bottle bari center */
+   camera.updateProjectionMatrix();}
   resize();window.addEventListener("resize",resize);
   let rotY=-.35,rotX=.04,velY=reducedMotion?0:.012,dragging=false,lastX=0,lastY=0,lastMove=0,visible=true,scrollSpin=0;
   const moodRim=[new THREE.Color(0xff5fa2),new THREE.Color(0xa3e635),new THREE.Color(0xf472b6)];
