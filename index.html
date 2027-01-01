@@ -500,7 +500,7 @@ footer,.empty-card,.login-card,.panel-card{box-shadow:0 30px 80px rgba(0,0,0,.6)
    <div class="menu-wrap">
     <button class="icon-btn" id="dotsBtn" aria-label="Menu" style="width:36px;height:36px">⋮</button>
     <div class="dropdown hidden" id="dotsMenu">
-     <button id="adminNav" class="gold">🔒 <span id="adminNavText">Admin Login</span></button>
+     <button id="adminNav" class="gold hidden">🔒 <span id="adminNavText">Admin Panel</span></button>
      <button id="bagNav">👜 <span id="bagNavText">My Bag</span></button>
      <button id="accountNav">👤 <span id="accountNavText">Google se Login</span></button>
      <button id="collectionNav">✦ Collection</button>
@@ -636,7 +636,6 @@ footer,.empty-card,.login-card,.panel-card{box-shadow:0 30px 80px rgba(0,0,0,.6)
  <div class="footer-big" aria-hidden="true">OXYS FRAGRANCES</div>
  <div class="footer-links"><a href="#collection">Collection</a><a href="#findScent">Find Your Scent</a><a href="#giftSets">Gift Sets</a><a href="#faq">FAQ</a><a href="/privacy.html">Privacy Policy</a></div>
  <div class="copy">© 2026 OXYS FRAGRANCES. All Rights Reserved.</div>
- <button class="admin-link" data-admin-open>Admin Login</button>
 </footer>
 
 <style>
@@ -953,10 +952,10 @@ main.shop,.ox-sec{background:transparent}
   <button class="logout-btn hidden" id="logoutBtn2">Logout</button>
  </div>
 
- <div id="loginCard" class="login-card">
+ <div id="loginCard" class="login-card hidden">
   <div id="logoLogin"></div>
-  <h2>Admin Login</h2>
-  <p>Apna admin email aur password likh kar login karen.</p>
+  <h2>Owner Access</h2>
+  <p>Emergency access — apna email aur password likh kar login karen.</p>
   <div id="loginError" class="err-box hidden"></div>
   <form id="loginForm">
    <div class="field"><label>Email</label><input id="loginEmail" type="email" value="admin@oxysfragrances.com" autocomplete="username" required></div>
@@ -1220,8 +1219,8 @@ function renderProducts(){
  if(!allProducts.length){
   box.innerHTML=`<div class="empty-card">${logoSVG(80)}<h3>Collection Jald Aa Rahi Hai</h3>
    <p>Hamari nayi luxury collection tayyar ho rahi hai. Jald hi yahan behtareen perfumes nazar aayenge.</p>
-   <button class="btn-gold" data-admin-open>Admin Login</button></div>`;
-  bindAdminOpen();return;
+   </div>`;
+  return;
  }
  if(!list.length){
   box.innerHTML=`<div class="state">Is search mein koi perfume nahi mila.<br><br>
@@ -1558,11 +1557,45 @@ if(newsForm)newsForm.onsubmit=async e=>{e.preventDefault();
  else $("newsNote").textContent="Abhi subscribe nahi ho saka, thodi dair baad dobara try karen.";
  newsForm.reset();};
 
-/* ---------- Admin ---------- */
+/* ---------- Admin (public se hidden) ----------
+   Admin button sirf tab show hota hai jab logged-in user authorized ho:
+   ya email allowlist mein ho (Saif ka Google), ya admin_users table mein ho.
+   Password form public ko kabhi nahi dikhta; sirf emergency hash
+   #oxys-owner-access par khulta hai taake Saif lockout na ho. */
+const ADMIN_ALLOWLIST_EMAILS=["muhmmadsaifullah7565@gmail.com"];
+let adminAuthorized=false,adminVisSeq=0;
+function isAllowlistedAdmin(user){
+ return !!user&&ADMIN_ALLOWLIST_EMAILS.includes(String(user.email||"").trim().toLowerCase());
+}
+function emergencyAdminAccess(){return window.location.hash==="#oxys-owner-access";}
+async function resolveAdminAccess(user){
+ if(!user)return false;
+ let inAdminUsers=false;
+ try{
+  if(db){
+   const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+   if(!error&&data)inAdminUsers=true;
+  }
+ }catch(e){console.info("OXYS admin check:",e&&e.message);}
+ /* Allowlist email admin_users mein na bhi ho to panel khulta hai (lockout
+    nahi); lekin backend RLS policies admin_users par hain, is liye writes
+    ke liye us Google user ko admin_users mein add karna zaroori hai. */
+ return isAllowlistedAdmin(user)||inAdminUsers;
+}
+async function refreshAdminVisibility(user){
+ const u=user===undefined?(customerUser||currentUser):user;
+ const seq=++adminVisSeq;
+ const ok=await resolveAdminAccess(u);
+ if(seq!==adminVisSeq)return adminAuthorized;
+ adminAuthorized=ok;
+ const nav=$("adminNav");
+ if(nav)nav.classList.toggle("hidden",!adminAuthorized);
+ if(adminAuthorized)currentUser=u;
+ else if(!u)currentUser=null;
+ return adminAuthorized;
+}
 function showStore(){$("adminView").classList.add("hidden");$("store").classList.remove("hidden");$("shopFooter").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
 function showAdmin(){$("store").classList.add("hidden");$("shopFooter").classList.add("hidden");$("adminView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
-function bindAdminOpen(){document.querySelectorAll("[data-admin-open]").forEach(b=>b.onclick=openAdmin);}
-bindAdminOpen();
 $("dotsBtn").onclick=e=>{e.stopPropagation();$("dotsMenu").classList.toggle("hidden");};
 document.addEventListener("click",e=>{if(!$("dotsMenu").contains(e.target))$("dotsMenu").classList.add("hidden");});
 $("bagNav").onclick=()=>{$("dotsMenu").classList.add("hidden");openBag();};
@@ -1572,39 +1605,42 @@ $("adminBack").onclick=()=>{showStore();loadProducts();};
 
 async function openAdmin(){
  await ensureDb();
- showAdmin();
- if(!db){showLogin();const e=$("loginError");e.textContent=backendDownMsg();e.classList.remove("hidden");return;}
+ let user=null;
  try{
-  const {data}=await db.auth.getSession();
-  if(data.session&&await checkAdmin(data.session.user))return;
+  if(db){const {data}=await db.auth.getSession();user=data.session?data.session.user:null;}
  }catch(e){console.error(e);}
- showLogin();
+ if(user&&await refreshAdminVisibility(user)){showAdmin();await checkAdmin(user);return;}
+ if(emergencyAdminAccess()){
+  showAdmin();showLogin();
+  if(!db){const e=$("loginError");e.textContent=backendDownMsg();e.classList.remove("hidden");}
+  return;
+ }
+ /* Public / non-admin: admin ka koi trace nahi, seedha store. */
+ adminAuthorized=false;
+ const nav=$("adminNav");if(nav)nav.classList.add("hidden");
+ showStore();
 }
 function showLogin(){
- $("panel").classList.add("hidden");$("loginCard").classList.remove("hidden");
+ /* Password UI sirf emergency hash par; warna hamesha hidden. */
+ $("panel").classList.add("hidden");
+ $("loginCard").classList.toggle("hidden",!emergencyAdminAccess());
  $("logoutBtn2").classList.add("hidden");
  $("adminSub").textContent="Perfume, price aur discount yahan se manage karen";
 }
+window.addEventListener("hashchange",()=>{if(emergencyAdminAccess())openAdmin();});
 function backendDownMsg(){
  return "Internet ya system se connection nahi ho saka. Thodi dair baad dobara try karen.";
 }
 async function checkAdmin(user){
- try{
-  const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
-  if(error)throw error;
-  if(!data){
-   currentUser=null;
+ if(!await refreshAdminVisibility(user)){
+  currentUser=null;
+  if(emergencyAdminAccess()){
    showLogin();
-   const e=$("loginError");e.textContent="Ye customer account hai, admin nahi. Admin email aur password se login karen.";e.classList.remove("hidden");
-   return false;
-  }
- }catch(err){
-  console.error(err);showLogin();
-  const e=$("loginError");e.textContent=backendDownMsg();e.classList.remove("hidden");
+   const e=$("loginError");e.textContent="Ye account admin nahi hai.";e.classList.remove("hidden");
+  }else showStore();
   return false;
  }
  currentUser=user;
- $("adminNavText").textContent="Admin Panel";
  $("loginCard").classList.add("hidden");$("panel").classList.remove("hidden");
  $("logoutBtn2").classList.remove("hidden");
  $("adminSub").textContent="Logged in: "+(user.email||"");
@@ -1633,7 +1669,7 @@ $("loginForm").onsubmit=async e=>{
 };
 $("logoutBtn2").onclick=async()=>{
  try{await db.auth.signOut();}catch(e){} customerUser=null;renderAccount();
- currentUser=null;$("adminNavText").textContent="Admin Login";
+ currentUser=null;adminAuthorized=false;$("adminNav").classList.add("hidden");
  showStore();loadProducts();toast("Logout ho gaya.");
 };
 document.querySelectorAll("#adminTabs button").forEach(b=>b.onclick=()=>{
@@ -1969,7 +2005,7 @@ function openAccount(){
    </div></div>`;
   wrap.querySelectorAll("[data-wish-open]").forEach(b=>b.onclick=()=>{wrap.innerHTML="";openProduct(b.dataset.wishOpen);});
   $("accountSignOut").onclick=async()=>{try{await db.auth.signOut();}catch(e){}
-   customerUser=null;currentUser=null;renderAccount();wrap.innerHTML="";toast("Sign out ho gaya.");};
+   customerUser=null;currentUser=null;adminAuthorized=false;$("adminNav").classList.add("hidden");renderAccount();wrap.innerHTML="";toast("Sign out ho gaya.");};
  }
  wrap.querySelectorAll("[data-close-drawer]").forEach(b=>b.onclick=()=>wrap.innerHTML="");
 }
@@ -1980,7 +2016,7 @@ async function initCustomerAuth(){
  client.auth.onAuthStateChange(async(event,session)=>{
   const user=session?session.user:null;
   const changed=String(customerUser&&customerUser.id)!==String(user&&user.id);
-  customerUser=user;renderAccount();
+  customerUser=user;renderAccount();refreshAdminVisibility(user);
   if(user&&changed&&(event==="SIGNED_IN"||event==="INITIAL_SESSION"))await mergeAccountData(user);
  });
 }
@@ -1996,10 +2032,10 @@ async function start(){
   const {data}=await db.auth.getSession();
   if(data.session){
    customerUser=data.session.user;renderAccount();await mergeAccountData(customerUser);
-   const {data:adm}=await db.from("admin_users").select("user_id").eq("user_id",data.session.user.id).maybeSingle();
-   if(adm){currentUser=data.session.user;$("adminNavText").textContent="Admin Panel";}
+   await refreshAdminVisibility(customerUser);
   }
  }catch(e){console.error(e);}
+ if(emergencyAdminAccess())openAdmin();
 }
 
 /* ---------- Luxury animations: splash, 3D bottle, fly to bag ---------- */
